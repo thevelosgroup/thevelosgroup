@@ -97,7 +97,7 @@
     var festive = current(t);
     function apply(b) {
       if (birthdayToday(b, t)) { show({ emoji: '🎂', title: 'Happy birthday' + ((b.n || NM(opts)) ? ', ' + esc((b.n || NM(opts)).split(' ')[0]) : '') + '! 🎉', sub: 'Everyone at The Velos Group is celebrating you today.', accent: '#ff9fd0', decor: ['🎉', '🎊', '🎈', '🎂', '✨'] }, 'bday'); return; }
-      if (festive) show(festive, festive.id);
+      /* festive greetings now live on the public landing page only, not on staff dashboards */
     }
     apply(bday);
     if (db && opts.role) {
