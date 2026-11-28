@@ -64,14 +64,18 @@
   function inject() {
     var em = D.getElementById('em'), pw = D.getElementById('pw'); if (!em || !pw) return;
     var card = em.closest('.c') || em.closest('#login') || em.closest('.box'); if (!card) return;
-    var host = card.parentElement; if (!host || host.querySelector('[data-vg]')) return;
+    var host = card.parentElement; if (!host) return; CARD = card; if (host.querySelector('[data-vg]')) { sync(); return; }
     /* hide the old plain title and tagline that sat above the sign-in card (not the card itself) */
     Array.prototype.forEach.call(host.children, function (ch) { if (ch === card) return; if (ch.compareDocumentPosition(card) & 4) { if (/^(H1|P)$/.test(ch.tagName) || ch.classList.contains('pg') || (ch.tagName === 'DIV' && !ch.querySelector('input') && ch.querySelector('h1,h2,img'))) ch.classList.add('vg-hd'); } });
     var top = hero(); host.insertBefore(top, host.firstChild);
     var aft = after(); if (aft) { if (card.nextSibling) host.insertBefore(aft, card.nextSibling); else host.appendChild(aft); }
+    sync();
   }
+  /* the landing blocks belong to the sign-in screen only: hide them as soon as the person is signed in and the sign-in card is gone */
+  var CARD = null;
+  function sync() { if (!CARD) return; var on = CARD.getClientRects().length > 0 && getComputedStyle(CARD).visibility !== 'hidden'; Array.prototype.forEach.call(D.querySelectorAll('[data-vg]'), function (e) { e.style.display = on ? '' : 'none'; }); }
   var st = D.createElement('style'); st.textContent = CSS; D.head.appendChild(st);
   var t = null; function go() { clearTimeout(t); t = setTimeout(inject, 60); }
-  function start() { inject(); try { new MutationObserver(go).observe(D.body, { childList: true, subtree: true }); } catch (e) {} }
+  function start() { inject(); try { new MutationObserver(go).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] }); } catch (e) {} }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })(window, document);
