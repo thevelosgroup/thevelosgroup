@@ -17,6 +17,7 @@ button.g,a.g{background:none;border:1px solid var(--line);color:var(--txt)}butto
 .car .s img{width:42%;object-fit:cover;background:#fff}.car .s div{padding:12px;display:flex;flex-direction:column;gap:6px;justify-content:center}
 .vend{display:flex;gap:10px;overflow-x:auto}.vend button{white-space:nowrap}
 .sheet{position:fixed;inset:0;background:rgba(4,8,20,.85);z-index:50;display:flex;align-items:flex-end;justify-content:center}.sheet .bx{background:var(--card);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+@media(max-width:899px){.sheet .bx{padding-bottom:calc(128px + env(safe-area-inset-bottom))}}
 @media(min-width:900px){.sheet{align-items:center}.sheet .bx{border-radius:18px}}
 .cartbtn{position:fixed;right:14px;bottom:14px;z-index:40;box-shadow:0 6px 24px rgba(0,0,0,.5);padding:14px 18px}
 #map{height:260px;border-radius:10px;margin:8px 0;border:1px solid var(--line)}
