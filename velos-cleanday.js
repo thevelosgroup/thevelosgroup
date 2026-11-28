@@ -4,7 +4,7 @@
    - Riders and sales agents: blocked during the window.
    - Staff (admin, team): only admin, manager and supervisor can enter during the window.
    Settings (optional, table `settings`): site_cleanday = 'off' (never block) | 'auto' (default).
-   Preview any time: add ?cleanday=preview to a page address (customer screen and partner bar only). */
+   Preview any time: add ?cleanday=preview to any page address (customer, partner, rider, agent and staff pages). */
 (function (W, D) {
   if (W.__vcd) return; W.__vcd = 1;
   var TZ = 'Africa/Kampala', END_H = 10, END_M = 30, RETURN_TXT = '10:35 AM';
@@ -31,7 +31,7 @@
     if (p.wd !== 'Sat' || p.d + 7 <= dim) return false;
     return p.h < END_H || (p.h === END_H && p.mi < END_M);
   }
-  function active() { return preview && (MODE === 'public' || MODE === 'partner') ? true : (!off && isWindow()); }
+  function active() { return preview ? true : (!off && isWindow()); }
 
   var CSS = '#vcd{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 20%,#14224f 0%,#080d1f 62%,#050816 100%);color:#f4f1ea;font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;overflow:auto}'
     + '#vcd *{box-sizing:border-box}#vcd .c{max-width:520px;width:100%}#vcd img.lg{width:74px;height:74px;object-fit:contain;margin:0 auto 6px;display:block}'
@@ -69,7 +69,7 @@
     if (shown === kind) return; hide();
     shown = kind;
     if (kind === 'banner') {
-      var b = D.createElement('div'); b.id = 'vcdb'; b.innerHTML = '🧹 <b>National Cleaning Day.</b> Customers are paused until ' + RETURN_TXT + '. You can keep updating your catalogue and stock.<span aria-label="Close">✕</span>';
+      var b = D.createElement('div'); b.id = 'vcdb'; b.innerHTML = '🧹 <b>National Cleaning Day.</b> Customers are paused until ' + RETURN_TXT + '. ' + (MODE === 'staff' ? 'Your role keeps full access to the portal.' : 'You can keep updating your catalogue and stock.') + '<span aria-label="Close">✕</span>';
       b.querySelector('span').onclick = function () { b.remove(); };
       (D.body || D.documentElement).insertBefore(b, (D.body || D.documentElement).firstChild); return;
     }
@@ -85,7 +85,7 @@
     if (!on) { if (shown) { hide(); if (!preview) location.reload(); } return; }
     if (MODE === 'partner') show('banner');
     else if (MODE === 'worker') show('worker');
-    else if (MODE === 'staff') { if (staffOk === false) show('staff'); else if (staffOk === null) checkStaff(); }
+    else if (MODE === 'staff') { if (staffOk === false) show('staff'); else if (staffOk === true) show('banner'); else checkStaff(); }
     else show('public');
   }
   function checkStaff() {
@@ -96,13 +96,13 @@
       cl.auth.getSession().then(function (r) {
         var s = r && r.data && r.data.session; if (!s) { if (++tries < 40) return setTimeout(poll, 1500); checkStaff.busy = 0; return; }
         cl.from('profiles').select('role').eq('id', s.user.id).maybeSingle().then(function (q) {
-          var role = q && q.data && q.data.role; staffOk = ALLOWED_STAFF.indexOf(role) > -1; checkStaff.busy = 0; if (!staffOk) show('staff');
+          var role = q && q.data && q.data.role; staffOk = ALLOWED_STAFF.indexOf(role) > -1; checkStaff.busy = 0; show(staffOk ? 'banner' : 'staff');
         }, function () { checkStaff.busy = 0; });
       }, function () { checkStaff.busy = 0; });
     })();
   }
   /* admin page calls this once it knows the role, so the block is instant */
-  W.VelosCleanday = { active: active, isWindow: isWindow, gateRole: function (role) { staffOk = ALLOWED_STAFF.indexOf(role) > -1; apply(); }, mode: MODE };
+  W.VelosCleanday = { active: active, isWindow: isWindow, gateRole: function (role) { staffOk = ALLOWED_STAFF.indexOf(role) > -1; shown = shown === 'staff' && staffOk ? (hide(), null) : shown; apply(); }, mode: MODE };
 
   function ready(fn) { if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', fn); else fn(); }
   ready(function () {
