@@ -37,7 +37,7 @@ function payH(j){if(j.pay_mode==='online')return '<b style="color:#7ee2a8">✅ P
 function timerH(j){if(j.fulfilment==='pickup')return '';if(!j.ready_at)return '<div class="m">⏱ Your delivery timer starts when the restaurant marks the order ready.</div>';return '<div style="background:#0d1430;border:1px solid #c9a227;border-radius:12px;padding:10px;margin:6px 0;text-align:center"><div class="m">⏱ Time since the restaurant handed over the order to Velos</div><b class="rtm" data-s="'+new Date(j.ready_at).getTime()+'" style="font-size:26px;color:#e8c766">--:--</b><div class="m">Handle the order with care. You are responsible for it until it reaches the customer.</div></div>'}
 setInterval(function(){document.querySelectorAll('.rtm').forEach(function(e){var t=Math.max(0,Math.floor((Date.now()-(+e.dataset.s))/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;e.textContent=(h?h+':':'')+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')})},1000);
 
-var CASH=null,LASTJ={},PAYST=null;
+var CASH=null,LASTJ={},PAYST=null,CASHTMP={};
 async function loadPay(force){if(PAYST&&!force&&PAYST.pay_mtn_number!==undefined||PAYST&&PAYST.__ok&&!force)return PAYST;PAYST={};try{var q=await db.from('settings').select('key,value').like('key','site_pay_%');(q.data||[]).forEach(function(x){PAYST[x.key.slice(5)]=x.value})}catch(e){}
   if(!PAYST.pay_mtn_number&&!PAYST.pay_airtel_number){try{var r=await fetch(S.url+'/rest/v1/settings?select=key,value&key=like.site_pay_%25',{headers:{apikey:S.key}}),j=await r.json();(j||[]).forEach(function(x){PAYST[x.key.slice(5)]=x.value})}catch(e){}}
   PAYST.__ok=1;return PAYST}
@@ -48,20 +48,21 @@ function cashOpen(){return ((CASH&&CASH.items)||[]).filter(function(x){return x.
 function cashBanner(){var o=cashOpen();if(!o.length)return '';var t=o.reduce(function(a,x){return a+(+x.expected)},0),late=o.some(function(x){return x.late});
   return '<div class="c" style="border:2px solid '+(late?'#ff6b6b':'#ffd166')+';background:rgba(255,107,107,.08)"><b style="font-size:17px;color:'+(late?'#ff9a9a':'#ffd166')+'">💵 You are holding '+ugx(t)+' of Velos cash</b><p class="m" style="margin:6px 0">'+(late?'This is overdue. New jobs are paused until you deposit it.':'Deposit exactly this amount to Velos now. If it stays unpaid for '+(CASH.hours||2)+' hours, new jobs are paused.')+'</p><button class="full" onclick="cashScreen('+o[0].order_no+')">Deposit now</button></div>'}
 function cashClose(){var e=$('cashov');if(e)e.remove();document.body.style.overflow=''}
-async function cashScreen(n){var it=((CASH&&CASH.items)||[]).filter(function(x){return +x.order_no===+n})[0];if(!it){toast('Open the Cash tab to deposit.',true);return}
+async function cashScreen(n,err){var it=((CASH&&CASH.items)||[]).filter(function(x){return +x.order_no===+n})[0]||CASHTMP[n];if(!it){toast('Open the Cash tab to deposit.',true);return}
   var P=await loadPay(1);cashClose();document.body.style.overflow='hidden';var o=document.createElement('div');o.id='cashov';
   o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#050a1c;color:#f4f1ea;overflow:auto;padding:16px;font:15px/1.45 system-ui';
   var pb={mtn_number:P.pay_mtn_number,mtn_name:P.pay_mtn_name,airtel_number:P.pay_airtel_number,airtel_name:P.pay_airtel_name,amount:it.expected,ref:'Order #'+n};
   var sel=''+'<select id="cm"><option value="mtn">I paid with MTN Mobile Money</option><option value="airtel">I paid with Airtel Money</option></select>';
   o.innerHTML='<div style="max-width:480px;margin:0 auto"><h1 style="margin:6px 0;color:#e8c766;font-family:Georgia,serif">Deposit the cash now</h1>'
    +'<div class="c" style="text-align:center;border:2px solid #e8c766"><div class="m">Cash you collected for order #'+esc(n)+'</div><div style="font:700 38px Georgia,serif;color:#e8c766;margin:4px 0">'+ugx(it.expected)+'</div><div style="color:#ffd166;font-weight:700">Deposit exactly this amount. Not less, not more.</div></div>'
-   +(it.status==='rejected'?'<div class="c" style="border-color:#ff6b6b"><b style="color:#ff9a9a">Your last deposit could not be matched.</b><div class="m">'+esc(it.note||'Please deposit again and enter the correct Transaction ID.')+'</div></div>':'')
+   +(err?'<div class="c" style="border-color:#ff6b6b"><b style="color:#ff9a9a">Note for Velos support</b><div class="m">'+esc(err)+'</div></div>':'')+(it.status==='rejected'?'<div class="c" style="border-color:#ff6b6b"><b style="color:#ff9a9a">Your last deposit could not be matched.</b><div class="m">'+esc(it.note||'Please deposit again and enter the correct Transaction ID.')+'</div></div>':'')
    +'<div class="c"><b>1. Send the money to Velos</b><div class="m" style="margin:4px 0 8px">Use one of the official Velos numbers below. Check the name before you pay.</div>'+VelosPayBox.html(pb)+'</div>'
    +'<div class="c"><b>2. Tell Velos you have deposited</b><div class="m" style="margin:4px 0 6px">Enter the Transaction ID from the confirmation message. Velos checks it against the mobile money statement.</div>'+sel+'<input id="ct" placeholder="Transaction ID *" autocomplete="off" autocapitalize="characters"><button class="full" id="cb" onclick="cashSend('+n+')">I have deposited '+ugx(it.expected)+'</button></div>'
    +'<p class="m" style="text-align:center">The cash you collect belongs to Velos. Honest riders are paid every week. Every deposit is checked, and unpaid or short cash is recovered from your earnings and may end your contract.</p>'
    +'<button class="g full" onclick="cashClose();dash()">I will deposit later</button></div>';
   document.body.appendChild(o)}
 async function cashSend(n){var t=($('ct').value||'').trim();if(t.length<6){toast('Enter the Transaction ID from your mobile money message',true);return}var b=$('cb');b.disabled=true;
+  var tmp=CASHTMP[n];if(tmp){var ro=await db.rpc('rider_cash_open',{p_order_no:n,p_amount:+tmp.expected||null});if(ro.error){b.disabled=false;toast(ro.error.message,true);return}delete CASHTMP[n]}
   var r=await db.rpc('rider_cash_declare',{p_order_no:n,p_method:$('cm').value,p_ref:t});b.disabled=false;if(r.error){toast(r.error.message,true);return}
   toast('Deposit sent to Velos for confirmation ✓');cashClose();await cashStatus();dash()}
 function cashH(){if(!CASH)return VelosUI.empty('💵','Cash deposits are being set up','Velos will switch this on shortly.');
@@ -106,7 +107,11 @@ async function go2(n,s){var jj=LASTJ[n]||{};
   if(s==='out_for_delivery'){var ok=await VelosProof.require(db,{type:'food_order',ref:n,stage:'pickup',title:'Photo of the order you picked up',hint:'Take a clear photo of the order (bag or items, with the receipt or sticker visible). It is saved with the time and place.'});if(!ok)return}
   else if(s==='delivered'){await VelosProof.require(db,{type:'food_order',ref:n,stage:'dropoff',title:'Photo at hand-over (optional)',hint:'A photo of the order delivered protects you and the customer.',optional:true})}
   var r=await db.rpc('rider_set_status',{p_order_no:n,p_status:s});toast(r.error?r.error.message:'Updated',!!r.error);
-  if(!r.error&&s==='delivered'){if(jj.pay_mode!=='online'){try{var ro=await db.rpc('rider_cash_open',{p_order_no:n,p_amount:+(jj.collect||jj.total)||null});if(ro.error)toast(ro.error.message,true)}catch(e){}}await cashStatus();var oo=cashOpen().filter(function(x){return +x.order_no===+n})[0];if(oo){dash();setTimeout(function(){cashScreen(n)},300);return}}
+  if(!r.error&&s==='delivered'&&jj.pay_mode!=='online'){var amt=+(jj.collect||jj.total)||0,err='';try{var ro=await db.rpc('rider_cash_open',{p_order_no:n,p_amount:amt||null});if(ro.error)err=ro.error.message}catch(e){err=String(e&&e.message||e)}
+    await cashStatus();var oo=cashOpen().filter(function(x){return +x.order_no===+n})[0];
+    if(!oo&&amt>0){CASHTMP[n]={order_no:n,expected:amt,status:'due'};oo=CASHTMP[n]}
+    dash();if(oo){setTimeout(function(){cashScreen(n,oo===CASHTMP[n]?err:'')},300);return}
+    toast('Cash order delivered. Open the Cash tab to deposit.',true);return}
   dash()}
 boot();
 </script><script src="velos-pw.js"></script>
