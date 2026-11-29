@@ -132,6 +132,7 @@
     if (kind === 'rider') {
       var v = plain(p.vehicle), pl = plain(p.plate), h = first(VEH, v + ' ' + pl);
       out.push(['Declared vehicle', 'The Contractor declares that they will make deliveries using' + (v ? ' a ' + v : ' the vehicle registered with Velos') + (pl ? ' (registration ' + pl + ')' : '') + (p.city ? ', working in the ' + plain(p.city) + ' area' : '') + '. They will tell Velos before using any other vehicle, and Velos may stop jobs if the vehicle is not roadworthy or not the one declared.']);
+      out.push(['Cash collected for Velos', 'When a customer pays cash on delivery, the money collected belongs to Velos and is held by the Contractor in trust. After every cash delivery the Contractor will deposit exactly the amount collected to the official Velos MTN or Airtel account shown in the rider app, immediately and in any case within the time stated in the app (currently two hours), and will enter the genuine Transaction ID. The Contractor will never keep, lend, round up or round down any part of it, and agrees that Velos may verify every deposit against its mobile money statements, pause new jobs while any deposit is outstanding, and recover any unpaid or short cash from the Contractor\'s earnings. Keeping or misusing collected cash is theft; it ends this agreement immediately and may be reported to the Police.']);
       if (h) { label = h.label; out = out.concat(h.c); }
     } else if (kind === 'agent') {
       var city = plain(p.city);
