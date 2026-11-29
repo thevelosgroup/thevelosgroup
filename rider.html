@@ -102,11 +102,11 @@ async function dash(){var x=await Promise.all([db.rpc('rider_jobs'),db.rpc('ride
   var RM=null;try{RM=(await db.rpc('my_rider_card')).data}catch(e){}
   VS.page([{id:'jobs',icon:'🛵',label:'Jobs',note:'New offers and active deliveries',badge:off.length||'',html:jobsH},{id:'cash',icon:'💵',label:'Cash',note:'Deposit the cash you collect',badge:cashOpen().length||'',html:cashH()},{id:'earn',icon:'💰',label:'Earnings',note:'Today, balance and daily history',html:earnH},{id:'docs',icon:'📄',label:'Documents',short:'Docs',note:'Your agreement and ID card',html:VelosPeople.panel('rider',RM&&RM.id?{id:RM.id,name:RM.full_name,phone:RM.phone,id_number:RM.id_number,vehicle:RM.vehicle,plate:RM.plate}:null,!!(RM&&RM.status==='active'))}],{brand:'VELOS RIDER',title:'Hello, '+esc(ME.full_name.split(' ')[0]),who:ME.full_name,pills:'',signout:'out()'})}
 async function resp(n,a){if(a&&CASH&&CASH.blocked){var o=cashOpen()[0];toast('Deposit your cash first. New jobs are paused until then.',true);if(o)cashScreen(o.order_no);return}var r=await db.rpc('rider_respond',{p_order_no:n,p_accept:a});toast(r.error?r.error.message:(a?'Accepted. Customer details unlocked.':'Declined'),!!r.error);dash()}
-async function go2(n,s){
+async function go2(n,s){var jj=LASTJ[n]||{};
   if(s==='out_for_delivery'){var ok=await VelosProof.require(db,{type:'food_order',ref:n,stage:'pickup',title:'Photo of the order you picked up',hint:'Take a clear photo of the order (bag or items, with the receipt or sticker visible). It is saved with the time and place.'});if(!ok)return}
   else if(s==='delivered'){await VelosProof.require(db,{type:'food_order',ref:n,stage:'dropoff',title:'Photo at hand-over (optional)',hint:'A photo of the order delivered protects you and the customer.',optional:true})}
   var r=await db.rpc('rider_set_status',{p_order_no:n,p_status:s});toast(r.error?r.error.message:'Updated',!!r.error);
-  if(!r.error&&s==='delivered'){await cashStatus();var oo=cashOpen().filter(function(x){return +x.order_no===+n})[0];if(oo){dash();setTimeout(function(){cashScreen(n)},300);return}}
+  if(!r.error&&s==='delivered'){if(jj.pay_mode!=='online'){try{var ro=await db.rpc('rider_cash_open',{p_order_no:n,p_amount:+(jj.collect||jj.total)||null});if(ro.error)toast(ro.error.message,true)}catch(e){}}await cashStatus();var oo=cashOpen().filter(function(x){return +x.order_no===+n})[0];if(oo){dash();setTimeout(function(){cashScreen(n)},300);return}}
   dash()}
 boot();
 </script><script src="velos-pw.js"></script>
