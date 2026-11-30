@@ -23,11 +23,11 @@ function show(){if(document.getElementById('vsp'))return;if(!document.getElement
  var d=document.createElement('div');d.id='vsp';d.innerHTML='<div class="ry"></div><div class="st"><div class="or"><i></i><i></i><i></i><i></i></div><div class="lg"><img src="logo-mark.png" alt="The Velos Group"></div></div><b style="animation-delay:.35s">Anything.</b><b style="animation-delay:.6s">Anywhere.</b><b style="animation-delay:.85s"><i>Precisely.</i></b><small>THE VELOS GROUP</small>';
  document.documentElement.appendChild(d);
  try{var c=JSON.parse(localStorage.v_season||'null');var n=new Date().toISOString().slice(0,10);if(c&&c.day===n)theme(c.S)}catch(e){}
- setTimeout(function(){d.style.opacity=0;setTimeout(function(){d.remove();W.dispatchEvent(new Event('velos-splash-done'))},450)},2300)}
+ setTimeout(function(){d.style.opacity=0;setTimeout(function(){d.remove();W.dispatchEvent(new Event("velos-splash-done"))},300)},1100)}
 var back=false;try{var nv=performance.getEntriesByType('navigation')[0];back=!!(nv&&nv.type==='back_forward')}catch(e){}
 var fresh=true;try{if(sessionStorage.v_sp)fresh=false;sessionStorage.v_sp=1}catch(e){}
 if(fresh&&!back)show();
-document.addEventListener('visibilitychange',function(){if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>180000){hid=0;show()}});
+document.addEventListener('visibilitychange',function(){if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>1800000){hid=0;show()}});
 })();
 
 /* Velos speed helper: load images only when they are about to be seen */
