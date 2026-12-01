@@ -1,0 +1,120 @@
+/* Velos Print: kitchen tickets, customer receipts, order history, CSV, Bluetooth + Wi-Fi/USB printers.
+   Works with ANY printer installed on the phone/PC (Wi-Fi, LAN, USB) through the system print dialog,
+   and with Bluetooth ESC/POS thermal printers directly (Chrome on Android/Windows/Mac). */
+(function(){
+var K='velosPrint',BTUUID=['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ff00-0000-1000-8000-00805f9b34fb','00001101-0000-1000-8000-00805f9b34fb'];
+var BT={dev:null,chr:null};
+function cfg(){var c={};try{c=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}return Object.assign({width:80,mode:'browser',auto:false,copies:1,kitchen:true,receipt:true},c)}
+function save(c){try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ugx(n){return 'UGX '+Math.round(+n||0).toLocaleString('en-US')}
+function tm(d){try{return new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Kampala',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function total(o){return o.base_total!=null?o.base_total:(o.total!=null?o.total:(o.subtotal_ugx!=null?o.subtotal_ugx:(o.subtotal!=null?o.subtotal:null)))}
+function itemsOf(o){return (o.items||[]).map(function(i){return{q:i.qty!=null?i.qty:(i.quantity||1),u:i.unit||'',n:i.name||i.title||''}})}
+
+/* ---------- line model shared by HTML + ESC/POS ---------- */
+function lines(o,biz,kind){
+  var L=[],n=itemsOf(o);
+  L.push({t:biz||'Velos Foods',c:1,b:1,big:1});
+  L.push({t:kind==='kitchen'?'KITCHEN TICKET':'RECEIPT',c:1,b:1});
+  L.push({t:'-'});
+  L.push({t:'Order #'+o.order_no,b:1,big:1});
+  L.push({t:tm(o.created_at||Date.now())});
+  if(o.fulfilment)L.push({t:o.fulfilment==='pickup'?'PICK-UP':'DELIVERY',b:1});
+  if(o.customer_first||o.customer_name)L.push({t:'Customer: '+(o.customer_first||o.customer_name)});
+  if(kind==='kitchen'&&o.prep_minutes)L.push({t:'Prep time: '+o.prep_minutes+' min'});
+  L.push({t:'-'});
+  n.forEach(function(i){L.push({t:i.q+' x '+i.n+(i.u?' ('+i.u+')':''),b:1,big:kind==='kitchen'})});
+  if(o.notes){L.push({t:'-'});L.push({t:'NOTE: '+o.notes,b:1})}
+  L.push({t:'-'});
+  if(kind!=='kitchen'){var t=total(o);if(t!=null)L.push({t:'Order value',r:ugx(t),b:1});if(o.payment_method)L.push({t:'Payment: '+String(o.payment_method).replace(/_/g,' ')});L.push({t:'-'});L.push({t:'Thank you!',c:1,b:1});L.push({t:'Ordered on Velos Foods',c:1});L.push({t:'thevelosgroup.com',c:1})}
+  else{L.push({t:'Printed '+tm(Date.now()),c:1})}
+  return L}
+
+/* ---------- browser / system printing (Wi-Fi, LAN, USB) ---------- */
+function ticketHtml(list,w){
+  var body=list.map(function(l){
+    if(l.t==='-')return '<hr>';
+    var s='font-weight:'+(l.b?800:500)+';font-size:'+(l.big?'1.25em':'1em')+';text-align:'+(l.c?'center':'left');
+    if(l.r)return '<div style="display:flex;justify-content:space-between;'+s+'"><span>'+esc(l.t)+'</span><span>'+esc(l.r)+'</span></div>';
+    return '<div style="'+s+'">'+esc(l.t)+'</div>'}).join('');
+  return '<!doctype html><html><head><meta charset="utf-8"><title>Ticket</title><style>@page{size:'+w+'mm auto;margin:0}html,body{margin:0;padding:0}body{width:'+(w-6)+'mm;padding:2mm 3mm;font:12px/1.35 "Courier New",monospace;color:#000;background:#fff}hr{border:0;border-top:1px dashed #000;margin:4px 0}div{word-break:break-word}</style></head><body>'+body+'<div style="height:8mm"></div></body></html>'}
+function printHtml(html){return new Promise(function(res){
+  var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  var d=f.contentWindow.document;d.open();d.write(html);d.close();
+  setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(function(){f.remove();res()},1500)},350)})}
+
+/* ---------- Bluetooth ESC/POS ---------- */
+function enc(list,w){
+  var cols=w>=80?48:32,out=[0x1b,0x40];
+  function add(s){for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);out.push(c<128?c:63)}}
+  list.forEach(function(l){
+    out.push(0x1b,0x61,l.c?1:0);out.push(0x1b,0x45,l.b?1:0);out.push(0x1d,0x21,l.big?0x11:0);
+    if(l.t==='-'){add(new Array(cols+1).join('-'))}
+    else if(l.r){var a=l.t,b=l.r,sp=Math.max(1,cols-a.length-b.length);add(a+new Array(sp+1).join(' ')+b)}
+    else add(l.t);
+    out.push(10)});
+  out.push(0x1d,0x21,0,0x1b,0x45,0,10,10,10,0x1d,0x56,66,0);return new Uint8Array(out)}
+async function btConnect(){
+  if(!navigator.bluetooth)throw new Error('Bluetooth printing is not supported in this browser. Use Chrome on Android, or choose "Any installed printer".');
+  if(BT.chr&&BT.dev&&BT.dev.gatt.connected)return BT.chr;
+  var dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BTUUID});
+  var srv=await dev.gatt.connect(),chr=null,ss=await srv.getPrimaryServices();
+  for(var s of ss){var cs=await s.getCharacteristics();for(var c of cs){if(c.properties.write||c.properties.writeWithoutResponse){chr=c;break}}if(chr)break}
+  if(!chr)throw new Error('This Bluetooth device has no printing channel. Try another printer, or use "Any installed printer".');
+  BT.dev=dev;BT.chr=chr;dev.addEventListener('gattserverdisconnected',function(){BT.chr=null});return chr}
+async function btSend(bytes){var c=await btConnect();for(var i=0;i<bytes.length;i+=100){var p=bytes.slice(i,i+100);if(c.properties.writeWithoutResponse)await c.writeValueWithoutResponse(p);else await c.writeValue(p);await new Promise(function(r){setTimeout(r,25)})}}
+
+/* ---------- public print ---------- */
+async function printOne(o,biz,kind,conf){
+  conf=conf||cfg();var list=lines(o,biz,kind),n=Math.max(1,+conf.copies||1);
+  for(var i=0;i<n;i++){if(conf.mode==='bluetooth')await btSend(enc(list,conf.width));else await printHtml(ticketHtml(list,conf.width))}}
+async function printOrder(o,biz,which){var c=cfg();try{
+  if(which==='kitchen'||which==='both')await printOne(o,biz,'kitchen',c);
+  if(which==='receipt'||which==='both')await printOne(o,biz,'receipt',c);
+  return true}catch(e){alert(e.message||'Could not print');return false}}
+/* New-order auto-print. Call with the live order list on every refresh. */
+function auto(list,biz,key){var c=cfg();if(!c.auto)return;var sk=K+'_done_'+(key||'x'),d={};try{d=JSON.parse(localStorage.getItem(sk)||'{}')}catch(e){}
+  var first=!Object.keys(d).length&&!localStorage.getItem(sk+'_init');
+  (list||[]).filter(function(o){return o.status==='placed'||o.status==='confirmed'}).forEach(function(o){
+    if(d[o.order_no])return;d[o.order_no]=1;if(first)return;
+    (async function(){try{if(c.kitchen)await printOne(o,biz,'kitchen',c)}catch(e){}})()});
+  try{localStorage.setItem(sk,JSON.stringify(d));localStorage.setItem(sk+'_init','1')}catch(e){}}
+
+/* ---------- printer settings card ---------- */
+function settings(el,biz){var c=cfg();
+  el.innerHTML='<div class="c"><b>🖨️ Printer &amp; tickets</b><div class="m">Print a kitchen ticket for every order so the kitchen is never confused and every order is accounted for.</div>'
+   +'<label class="m">How do you print?</label><select id="vp-m"><option value="browser">Any installed printer (Wi-Fi, network or USB)</option><option value="bluetooth">Bluetooth receipt printer (direct)</option></select>'
+   +'<label class="m">Paper width</label><select id="vp-w"><option value="80">80 mm (standard kitchen printer)</option><option value="58">58 mm (small)</option></select>'
+   +'<label class="m">Copies of each ticket</label><select id="vp-c"><option>1</option><option>2</option><option>3</option></select>'
+   +'<label style="display:block;margin:8px 0"><input type="checkbox" id="vp-a" style="width:auto;margin-right:6px"> <b>Auto-print kitchen ticket</b> when a new order arrives</label>'
+   +'<div class="row"><button id="vp-t" class="g">Print a test ticket</button><button id="vp-b" class="g" style="display:none">Connect Bluetooth printer</button></div><p class="m" id="vp-e"></p>'
+   +'<details><summary class="m" style="cursor:pointer">How to connect a Wi-Fi / network printer</summary><div class="m" style="margin-top:6px"><b>1.</b> Put the printer on the same Wi-Fi as your phone or computer.<br><b>2.</b> Add it in your device settings (Android: Settings → Connected devices → Printing; Windows: Printers &amp; scanners → Add; iPhone: AirPrint printers appear automatically).<br><b>3.</b> Choose "Any installed printer" above and press "Print a test ticket". Pick your printer once.<br><b>4.</b> For silent auto-printing on a computer, start Chrome with <code>--kiosk-printing</code> so it prints without asking each time.<br>Bluetooth thermal printers (58/80 mm) can print directly with no dialog: choose Bluetooth, then Connect.</div></details></div>';
+  function g(i){return el.querySelector('#'+i)}
+  g('vp-m').value=c.mode;g('vp-w').value=c.width;g('vp-c').value=c.copies;g('vp-a').checked=!!c.auto;
+  function sync(){var n=cfg();n.mode=g('vp-m').value;n.width=+g('vp-w').value;n.copies=+g('vp-c').value;n.auto=g('vp-a').checked;save(n);g('vp-b').style.display=n.mode==='bluetooth'?'':'none'}
+  ['vp-m','vp-w','vp-c','vp-a'].forEach(function(i){g(i).onchange=sync});sync();
+  g('vp-t').onclick=async function(){g('vp-e').textContent='Sending…';var ok=await printOrder({order_no:'TEST',created_at:Date.now(),items:[{qty:2,name:'Sample dish',unit:'plate'},{qty:1,name:'Fresh juice',unit:'glass'}],customer_first:'Test',base_total:25000,fulfilment:'delivery',prep_minutes:20,notes:'This is a test ticket'},biz,'both');g('vp-e').textContent=ok?'Sent to printer.':''};
+  g('vp-b').onclick=async function(){try{await btConnect();g('vp-e').textContent='Connected to '+(BT.dev&&BT.dev.name||'printer')+'.'}catch(e){g('vp-e').textContent=e.message}}}
+
+/* ---------- order history ---------- */
+function csv(rows){return rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\n')}
+function history(el,opts){
+  var all=[],F={range:'7',status:''},biz=opts.biz;
+  el.innerHTML='<div class="c"><b>🧾 Order records</b><div class="m">Every order with its items, status and value. Reprint tickets or export for your stock and accounts.</div><div class="row" style="margin-top:6px"><select id="vh2-r" style="flex:1"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="0">All records</option></select><select id="vh2-s" style="flex:1"><option value="">All statuses</option><option value="done">Completed</option><option value="open">In progress</option><option value="bad">Cancelled / rejected</option></select><button id="vh2-x" class="g">⬇ CSV</button></div></div><div id="vh2-t"></div><div id="vh2-l"></div>';
+  var done=['delivered','collected','completed'],bad=['cancelled','rejected'];
+  function rows(){var now=Date.now(),days=+el.querySelector('#vh2-r').value,s=el.querySelector('#vh2-s').value;
+    var start=days===1?(function(){var d=new Date(Date.now()+3*3600e3);d.setUTCHours(0,0,0,0);return d.getTime()-3*3600e3})():now-days*864e5;
+    return all.filter(function(o){var t=new Date(o.created_at).getTime();if(days&&t<start)return false;if(s==='done')return done.indexOf(o.status)>-1;if(s==='bad')return bad.indexOf(o.status)>-1;if(s==='open')return done.indexOf(o.status)<0&&bad.indexOf(o.status)<0;return true}).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)})}
+  function draw(){var R=rows(),sold={},val=0,dn=0;R.forEach(function(o){if(done.indexOf(o.status)>-1){dn++;val+=+total(o)||0;itemsOf(o).forEach(function(i){var k=i.n+(i.u?' ('+i.u+')':'');sold[k]=(sold[k]||0)+(+i.q||0)})}});
+    var top=Object.keys(sold).sort(function(a,b){return sold[b]-sold[a]}).slice(0,12);
+    el.querySelector('#vh2-t').innerHTML='<div class="stats"><div class="c stat"><b>'+R.length+'</b><span class="m">Orders</span></div><div class="c stat"><b>'+dn+'</b><span class="m">Completed</span></div><div class="c stat"><b>'+ugx(val)+'</b><span class="m">Completed value</span></div></div>'+(top.length?'<div class="c"><b>Items sold (completed orders)</b>'+top.map(function(k){return '<div class="row"><span>'+esc(k)+'</span><b>'+sold[k]+'</b></div>'}).join('')+'</div>':'');
+    el.querySelector('#vh2-l').innerHTML=R.length?R.map(function(o){return '<div class="c"><div class="row"><b>#'+o.order_no+'</b><span class="pill">'+esc(String(o.status).replace(/_/g,' '))+'</span></div><div class="m">'+tm(o.created_at)+((o.customer_first||o.customer_name)?' · '+esc(o.customer_first||o.customer_name):'')+(total(o)!=null?' · '+ugx(total(o)):'')+'</div><div style="margin:4px 0">'+itemsOf(o).map(function(i){return esc(i.q+' × '+i.n)}).join('<br>')+'</div><div class="row"><button class="g" data-k="kitchen" data-n="'+o.order_no+'">🖨 Kitchen ticket</button><button class="g" data-k="receipt" data-n="'+o.order_no+'">🧾 Receipt</button></div></div>'}).join(''):'<div class="c m">No orders in this period.</div>';
+    el.querySelectorAll('#vh2-l button').forEach(function(b){b.onclick=function(){var o=all.filter(function(x){return String(x.order_no)===b.getAttribute('data-n')})[0];if(o)printOrder(o,biz,b.getAttribute('data-k'))}})}
+  el.querySelector('#vh2-r').onchange=draw;el.querySelector('#vh2-s').onchange=draw;
+  el.querySelector('#vh2-x').onclick=function(){var R=rows(),data=[['Order','Date','Status','Customer','Type','Payment','Items','Value (UGX)']].concat(R.map(function(o){return [o.order_no,new Date(o.created_at).toISOString(),o.status,o.customer_first||o.customer_name||'',o.fulfilment||'',o.payment_method||'',itemsOf(o).map(function(i){return i.q+' x '+i.n}).join('; '),total(o)==null?'':total(o)]}));
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv(data)],{type:'text/csv'}));a.download='orders-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
+  return Promise.resolve(opts.load()).then(function(l){all=l||[];draw()})}
+
+window.VelosPrint={cfg:cfg,printOrder:printOrder,auto:auto,settings:settings,history:history,lines:lines};
+})();

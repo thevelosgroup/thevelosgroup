@@ -115,6 +115,18 @@
   function boxH(s, d, w, h, r) { var x, y, acc, k, base, n = 2 * r + 1; for (y = 0; y < h; y++) { base = y * w; acc = 0; for (x = -r; x <= r; x++) acc += s[base + clamp(x, 0, w - 1)]; for (x = 0; x < w; x++) { d[base + x] = acc / n; acc += s[base + clamp(x + r + 1, 0, w - 1)] - s[base + clamp(x - r, 0, w - 1)]; } } }
   function boxV(s, d, w, h, r) { var x, y, acc, n = 2 * r + 1; for (x = 0; x < w; x++) { acc = 0; for (y = -r; y <= r; y++) acc += s[clamp(y, 0, h - 1) * w + x]; for (y = 0; y < h; y++) { d[y * w + x] = acc / n; acc += s[clamp(y + r + 1, 0, h - 1) * w + x] - s[clamp(y - r, 0, h - 1) * w + x]; } } }
 
+  /* edge-aware refinement: a guided filter (He et al.) of the matte p against the grey picture I */
+  function boxMean(a, w, h, r) { var t = new Float32Array(a.length), o = new Float32Array(a.length); boxH(a, t, w, h, r); boxV(t, o, w, h, r); return o; }
+  function guided(I, p, w, h, r, eps) {
+    var n = I.length, i, Ip = new Float32Array(n), II = new Float32Array(n);
+    for (i = 0; i < n; i++) { Ip[i] = I[i] * p[i]; II[i] = I[i] * I[i]; }
+    var mI = boxMean(I, w, h, r), mp = boxMean(p, w, h, r), mIp = boxMean(Ip, w, h, r), mII = boxMean(II, w, h, r), A = Ip, B = II;
+    for (i = 0; i < n; i++) { var v = mII[i] - mI[i] * mI[i], c = mIp[i] - mI[i] * mp[i], k = c / (v + eps); A[i] = k; B[i] = mp[i] - k * mI[i]; }
+    var mA = boxMean(A, w, h, r), mB = boxMean(B, w, h, r), o = new Float32Array(n);
+    for (i = 0; i < n; i++) o[i] = clamp(mA[i] * I[i] + mB[i], 0, 1);
+    return o;
+  }
+
   /* ---------- measuring the person and framing the picture ---------- */
   function measure(m, w, h) {
     var top = -1, bot = -1, y, x, rowW = new Float32Array(h), rowC = new Float32Array(h);
@@ -155,9 +167,14 @@
     var mo = cnv(OW, OH), mox = mo.getContext('2d'); mox.imageSmoothingQuality = 'high'; mox.drawImage(mc, fr.x, fr.y, fr.w, fr.h, 0, 0, OW, OH);
     var ad = mox.getImageData(0, 0, OW, OH).data, a = new Float32Array(n);
     for (i = 0; i < n; i++) a[i] = ad[i * 4 + 3] / 255;
-    /* 1. firm up the matte, 2. pull the edge in a little so no old background shows, 3. soften */
-    for (i = 0; i < n; i++) a[i] = smooth(usedML ? .32 : .25, usedML ? .68 : .75, a[i]);
-    var inner = blur(a, OW, OH, 2); for (i = 0; i < n; i++) a[i] = Math.min(a[i], smooth(.45, .9, inner[i]) * 1);
+    /* 1. dissolve stair-steps from low-resolution / hard masks, 2. firm up the matte,
+       3. snap the edge to the real picture edge (guided filter against the photo), 4. pull the edge in a hair, 5. feather */
+    var pre = usedML ? 2 : 1; a = blur(a, OW, OH, pre);
+    for (i = 0; i < n; i++) a[i] = smooth(usedML ? .28 : .22, usedML ? .72 : .78, a[i]);
+    var gi = new Float32Array(n), dd = fg.data; for (i = 0; i < n; i++) gi[i] = (.299 * dd[i * 4] + .587 * dd[i * 4 + 1] + .114 * dd[i * 4 + 2]) / 255;
+    a = guided(gi, a, OW, OH, 5, .0035);
+    for (i = 0; i < n; i++) a[i] = smooth(.2, .8, a[i]);
+    var inner = blur(a, OW, OH, 2); for (i = 0; i < n; i++) a[i] = Math.min(a[i], smooth(.4, .9, inner[i]));
     a = blur(a, OW, OH, 1);
     /* 4. edge colour clean-up: where the matte is partly see-through, take colour from the solid interior */
     var wgt = new Float32Array(n), cr = new Float32Array(n), cg = new Float32Array(n), cb = new Float32Array(n), d = fg.data;
@@ -176,7 +193,7 @@
     ox.putImageData(out, 0, 0);
     /* quality notes */
     var q = quality(a, out, mm, fr, w, h, { usedML: usedML, empty: empty, busy: !!m.busy, mean: mean });
-    return { canvas: oc, notes: q, usedML: usedML, smart: fr.smart, mean: mean };
+    return { canvas: oc, notes: q, usedML: usedML, smart: fr.smart, mean: mean, alpha: a };
   }
   function lumOf(od, i) { return (.299 * od[i * 4] + .587 * od[i * 4 + 1] + .114 * od[i * 4 + 2]); }
   function quality(a, img, mm, fr, w, h, info) {
