@@ -9,8 +9,8 @@
       + '.vpc input{margin-top:4px;width:auto;flex:none}.vpc span{display:block;flex:1}.vpc b{display:block;font-size:15px}.vpc small{display:block;font-size:13px;opacity:.85;margin-top:3px;line-height:1.4}'
       + '.vpc em{display:block;font-style:normal;font-size:12px;margin-top:6px;color:var(--gold,#d4a73a);font-weight:600}.vpc.on{border-color:var(--gold,#d4a73a);box-shadow:0 0 0 2px rgba(212,167,58,.25)}</style>'
       + '<div class="vpw"><h3>How do you want to work with Velos? *</h3><p class="m">Choose one. You can ask Velos to review this later.</p>'
-      + card('commission', 'Pay Velos a commission', 'Your prices stay exactly as you set them. Velos takes ' + pct + ' of each completed order.', 'Customers see your prices, no increase')
-      + card('markup', 'No commission: prices go up 10%', 'You pay Velos nothing per order. Customers see every price +10%, and you are paid the price you set.', 'You keep 100% of your own prices')
+      + card('commission', 'Absorb the 20% commission', 'Your prices stay exactly as you set them. Velos takes 20% of each completed order.', 'Customers see your prices, no increase')
+      + card('markup', 'Share it: prices +10% and 10% commission', 'Customers see every price +10%. Velos also takes 10% of the price you set. You keep 90% of your own prices.', 'Customers pay a little more, you keep more')
       + '<p id="vpe" class="m" style="color:#e66"></p></div>';
   };
   P.get = function(){ var r = document.querySelector('input[name=vpm]:checked'); return r ? r.value : ''; };
@@ -23,8 +23,8 @@
   };
   P.note = async function(db){
     try{ var r = await db.rpc('my_pricing_model'); var d = r.data || {}; if(!d.model || d.model === 'legacy') return '';
-      return '<div class="c"><b>Your pricing option: ' + (d.model === 'markup' ? 'No commission, prices +' + d.markup + '%' : 'Commission ' + (d.commission != null ? d.commission + '%' : '')) + '</b><p class="m">' + (d.model === 'markup'
-        ? 'Customers see your prices plus ' + d.markup + '%. You are paid the price you set. Velos takes no commission.'
+      return '<div class="c"><b>Your pricing option: ' + (d.model === 'markup' ? 'Prices +' + d.markup + '% and ' + d.commission + '% commission' : 'Commission ' + (d.commission != null ? d.commission + '%' : '')) + '</b><p class="m">' + (d.model === 'markup'
+        ? 'Customers see your prices plus ' + d.markup + '%. Velos takes ' + d.commission + '% of the price you set.'
         : 'Customers see your prices exactly as you set them. Velos takes its commission from each completed order.') + '</p></div>'; }catch(e){ return ''; }
   };
 })();

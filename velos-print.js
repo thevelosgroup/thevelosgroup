@@ -15,18 +15,18 @@ function itemsOf(o){return (o.items||[]).map(function(i){return{q:i.qty!=null?i.
 /* ---------- line model shared by HTML + ESC/POS ---------- */
 function lines(o,biz,kind){
   var L=[],n=itemsOf(o);
-  L.push({t:biz||'Velos Foods',c:1,b:1,big:1});
+  L.push({t:'VELOS FOODS',c:1,b:1,big:1});
+  if(biz&&biz!=='Velos Foods')L.push({t:biz,c:1,b:1});
   L.push({t:kind==='kitchen'?'KITCHEN TICKET':'RECEIPT',c:1,b:1});
-  L.push({t:'-'});
-  L.push({t:'Order #'+o.order_no,b:1,big:1});
+  L.push({t:kind==='kitchen'?'=':'-'});
+  L.push({t:'ORDER #'+o.order_no,b:1,big:1});
   L.push({t:tm(o.created_at||Date.now())});
   if(o.fulfilment)L.push({t:o.fulfilment==='pickup'?'PICK-UP':'DELIVERY',b:1});
   if(o.customer_first||o.customer_name)L.push({t:'Customer: '+(o.customer_first||o.customer_name)});
-  if(kind==='kitchen'&&o.prep_minutes)L.push({t:'Prep time: '+o.prep_minutes+' min'});
-  L.push({t:'-'});
-  n.forEach(function(i){L.push({t:i.q+' x '+i.n+(i.u?' ('+i.u+')':''),b:1,big:kind==='kitchen'})});
+  L.push({t:kind==='kitchen'?'=':'-'});
+  n.forEach(function(i){L.push({t:i.q+' x '+i.n,b:1,big:kind==='kitchen'});if(i.u&&kind==='kitchen')L.push({t:'     ('+i.u+')'})});
   if(o.notes){L.push({t:'-'});L.push({t:'NOTE: '+o.notes,b:1})}
-  L.push({t:'-'});
+  L.push({t:kind==='kitchen'?'=':'-'});
   if(kind!=='kitchen'){var t=total(o);if(t!=null)L.push({t:'Order value',r:ugx(t),b:1});if(o.payment_method)L.push({t:'Payment: '+String(o.payment_method).replace(/_/g,' ')});L.push({t:'-'});L.push({t:'Thank you!',c:1,b:1});L.push({t:'Ordered on Velos Foods',c:1});L.push({t:'thevelosgroup.com',c:1})}
   else{L.push({t:'Printed '+tm(Date.now()),c:1})}
   return L}
@@ -34,7 +34,7 @@ function lines(o,biz,kind){
 /* ---------- browser / system printing (Wi-Fi, LAN, USB) ---------- */
 function ticketHtml(list,w){
   var body=list.map(function(l){
-    if(l.t==='-')return '<hr>';
+    if(l.t==='=')return '<hr style="border-top:2px solid #000">';if(l.t==='-')return '<hr>';
     var s='font-weight:'+(l.b?800:500)+';font-size:'+(l.big?'1.25em':'1em')+';text-align:'+(l.c?'center':'left');
     if(l.r)return '<div style="display:flex;justify-content:space-between;'+s+'"><span>'+esc(l.t)+'</span><span>'+esc(l.r)+'</span></div>';
     return '<div style="'+s+'">'+esc(l.t)+'</div>'}).join('');
@@ -50,7 +50,7 @@ function enc(list,w){
   function add(s){for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);out.push(c<128?c:63)}}
   list.forEach(function(l){
     out.push(0x1b,0x61,l.c?1:0);out.push(0x1b,0x45,l.b?1:0);out.push(0x1d,0x21,l.big?0x11:0);
-    if(l.t==='-'){add(new Array(cols+1).join('-'))}
+    if(l.t==='-'||l.t==='='){add(new Array(cols+1).join(l.t))}
     else if(l.r){var a=l.t,b=l.r,sp=Math.max(1,cols-a.length-b.length);add(a+new Array(sp+1).join(' ')+b)}
     else add(l.t);
     out.push(10)});
@@ -68,13 +68,13 @@ async function btSend(bytes){var c=await btConnect();for(var i=0;i<bytes.length;
 /* ---------- public print ---------- */
 async function printOne(o,biz,kind,conf){
   conf=conf||cfg();var list=lines(o,biz,kind),n=Math.max(1,+conf.copies||1);
-  for(var i=0;i<n;i++){if(conf.mode==='bluetooth')await btSend(enc(list,conf.width));else await printHtml(ticketHtml(list,conf.width))}}
+  for(var i=0;i<n;i++){if(conf.mode==='network')throw new Error('Network printers print automatically through the Velos Print Bridge. To print this ticket now, switch to "Any installed printer".');if(conf.mode==='bluetooth')await btSend(enc(list,conf.width));else await printHtml(ticketHtml(list,conf.width))}}
 async function printOrder(o,biz,which){var c=cfg();try{
   if(which==='kitchen'||which==='both')await printOne(o,biz,'kitchen',c);
   if(which==='receipt'||which==='both')await printOne(o,biz,'receipt',c);
   return true}catch(e){alert(e.message||'Could not print');return false}}
 /* New-order auto-print. Call with the live order list on every refresh. */
-function auto(list,biz,key){var c=cfg();if(!c.auto)return;var sk=K+'_done_'+(key||'x'),d={};try{d=JSON.parse(localStorage.getItem(sk)||'{}')}catch(e){}
+function auto(list,biz,key){var c=cfg();if(!c.auto||c.mode==='network')return;var sk=K+'_done_'+(key||'x'),d={};try{d=JSON.parse(localStorage.getItem(sk)||'{}')}catch(e){}
   var first=!Object.keys(d).length&&!localStorage.getItem(sk+'_init');
   (list||[]).filter(function(o){return o.status==='placed'||o.status==='confirmed'}).forEach(function(o){
     if(d[o.order_no])return;d[o.order_no]=1;if(first)return;
@@ -84,15 +84,15 @@ function auto(list,biz,key){var c=cfg();if(!c.auto)return;var sk=K+'_done_'+(key
 /* ---------- printer settings card ---------- */
 function settings(el,biz){var c=cfg();
   el.innerHTML='<div class="c"><b>🖨️ Printer &amp; tickets</b><div class="m">Print a kitchen ticket for every order so the kitchen is never confused and every order is accounted for.</div>'
-   +'<label class="m">How do you print?</label><select id="vp-m"><option value="browser">Any installed printer (Wi-Fi, network or USB)</option><option value="bluetooth">Bluetooth receipt printer (direct)</option></select>'
+   +'<label class="m">How do you print?</label><select id="vp-m"><option value="browser">Any installed printer (Wi-Fi, network or USB)</option><option value="bluetooth">Bluetooth receipt printer (direct)</option><option value="network">Network printer by IP address (automatic)</option></select><div id="vp-n" style="display:none"><label class="m">Printer IP address</label><input id="vp-ip" placeholder="e.g. 192.168.1.50" inputmode="decimal"><div class="m">Network printing is done by the free <b>Velos Print Bridge</b> on one computer in the restaurant (same Wi-Fi as the printer). It prints every new order by itself, even when this page is closed. <a href="Velos-Print-Bridge.zip" style="color:var(--gold)" download>⬇ Download Velos Print Bridge</a> (setup steps are inside the zip).</div></div>'
    +'<label class="m">Paper width</label><select id="vp-w"><option value="80">80 mm (standard kitchen printer)</option><option value="58">58 mm (small)</option></select>'
    +'<label class="m">Copies of each ticket</label><select id="vp-c"><option>1</option><option>2</option><option>3</option></select>'
    +'<label style="display:block;margin:8px 0"><input type="checkbox" id="vp-a" style="width:auto;margin-right:6px"> <b>Auto-print kitchen ticket</b> when a new order arrives</label>'
    +'<div class="row"><button id="vp-t" class="g">Print a test ticket</button><button id="vp-b" class="g" style="display:none">Connect Bluetooth printer</button></div><p class="m" id="vp-e"></p>'
    +'<details><summary class="m" style="cursor:pointer">How to connect a Wi-Fi / network printer</summary><div class="m" style="margin-top:6px"><b>1.</b> Put the printer on the same Wi-Fi as your phone or computer.<br><b>2.</b> Add it in your device settings (Android: Settings → Connected devices → Printing; Windows: Printers &amp; scanners → Add; iPhone: AirPrint printers appear automatically).<br><b>3.</b> Choose "Any installed printer" above and press "Print a test ticket". Pick your printer once.<br><b>4.</b> For silent auto-printing on a computer, start Chrome with <code>--kiosk-printing</code> so it prints without asking each time.<br>Bluetooth thermal printers (58/80 mm) can print directly with no dialog: choose Bluetooth, then Connect.</div></details></div>';
   function g(i){return el.querySelector('#'+i)}
-  g('vp-m').value=c.mode;g('vp-w').value=c.width;g('vp-c').value=c.copies;g('vp-a').checked=!!c.auto;
-  function sync(){var n=cfg();n.mode=g('vp-m').value;n.width=+g('vp-w').value;n.copies=+g('vp-c').value;n.auto=g('vp-a').checked;save(n);g('vp-b').style.display=n.mode==='bluetooth'?'':'none'}
+  g('vp-m').value=c.mode;g('vp-w').value=c.width;g('vp-c').value=c.copies;g('vp-a').checked=!!c.auto;g('vp-ip').value=c.ip||'';g('vp-ip').onchange=function(){sync()};
+  function sync(){var n=cfg();n.mode=g('vp-m').value;n.width=+g('vp-w').value;n.copies=+g('vp-c').value;n.auto=g('vp-a').checked;n.ip=g('vp-ip').value.trim();save(n);g('vp-b').style.display=n.mode==='bluetooth'?'':'none';g('vp-n').style.display=n.mode==='network'?'':'none';g('vp-a').parentNode.style.display=n.mode==='network'?'none':''}
   ['vp-m','vp-w','vp-c','vp-a'].forEach(function(i){g(i).onchange=sync});sync();
   g('vp-t').onclick=async function(){g('vp-e').textContent='Sending…';var ok=await printOrder({order_no:'TEST',created_at:Date.now(),items:[{qty:2,name:'Sample dish',unit:'plate'},{qty:1,name:'Fresh juice',unit:'glass'}],customer_first:'Test',base_total:25000,fulfilment:'delivery',prep_minutes:20,notes:'This is a test ticket'},biz,'both');g('vp-e').textContent=ok?'Sent to printer.':''};
   g('vp-b').onclick=async function(){try{await btConnect();g('vp-e').textContent='Connected to '+(BT.dev&&BT.dev.name||'printer')+'.'}catch(e){g('vp-e').textContent=e.message}}}

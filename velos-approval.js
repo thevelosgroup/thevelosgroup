@@ -11,7 +11,7 @@
   var TERMS=[
     ['Orders and preparation','The restaurant will respond to new orders promptly, set realistic preparation times and have orders ready on time. Repeated lateness may attract penalties.'],
     ['Availability','The restaurant will keep item availability up to date. Cancelling a confirmed order because an item is out of stock may attract a penalty.'],
-    ['Prices and commission','Menu prices are managed by The Velos Group in agreement with the restaurant. Velos deducts the commission shown above from completed orders, or, where the restaurant chose the +10% price option, no commission is deducted and the listed prices include it.'],
+    ['Prices and commission','Menu prices are set by the restaurant and may be updated by it at any time. Velos deducts the commission shown above from completed orders, or, where the restaurant chose the shared option, customer prices are increased by 10% and Velos deducts 10% of the restaurant\'s own price. The total charged by Velos is 20% in either case.'],
     ['Payouts','Earnings are paid to the restaurant on a regular schedule, currently weekly, to the payout account registered with Velos.'],
     ['Registration fee','The one-time registration fee is non-refundable once the restaurant has been approved.'],
     ['Food quality and safety','The restaurant will follow food hygiene standards, hold any licences required by law and prepare orders exactly as listed, correctly packed and sealed.'],
