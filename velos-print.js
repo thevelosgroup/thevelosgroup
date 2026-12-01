@@ -68,7 +68,7 @@ async function btSend(bytes){var c=await btConnect();for(var i=0;i<bytes.length;
 /* ---------- public print ---------- */
 async function printOne(o,biz,kind,conf){
   conf=conf||cfg();var list=lines(o,biz,kind),n=Math.max(1,+conf.copies||1);
-  for(var i=0;i<n;i++){if(conf.mode==='network')throw new Error('Network printers print automatically through the Velos Print Bridge. To print this ticket now, switch to "Any installed printer".');if(conf.mode==='bluetooth')await btSend(enc(list,conf.width));else await printHtml(ticketHtml(list,conf.width))}}
+  for(var i=0;i<n;i++){if(conf.mode==='bluetooth')await btSend(enc(list,conf.width));else await printHtml(ticketHtml(list,conf.width))}}
 async function printOrder(o,biz,which){var c=cfg();try{
   if(which==='kitchen'||which==='both')await printOne(o,biz,'kitchen',c);
   if(which==='receipt'||which==='both')await printOne(o,biz,'receipt',c);
@@ -94,7 +94,7 @@ function settings(el,biz){var c=cfg();
   g('vp-m').value=c.mode;g('vp-w').value=c.width;g('vp-c').value=c.copies;g('vp-a').checked=!!c.auto;g('vp-ip').value=c.ip||'';g('vp-ip').onchange=function(){sync()};
   function sync(){var n=cfg();n.mode=g('vp-m').value;n.width=+g('vp-w').value;n.copies=+g('vp-c').value;n.auto=g('vp-a').checked;n.ip=g('vp-ip').value.trim();save(n);g('vp-b').style.display=n.mode==='bluetooth'?'':'none';g('vp-n').style.display=n.mode==='network'?'':'none';g('vp-a').parentNode.style.display=n.mode==='network'?'none':''}
   ['vp-m','vp-w','vp-c','vp-a'].forEach(function(i){g(i).onchange=sync});sync();
-  g('vp-t').onclick=async function(){g('vp-e').textContent='Sending…';var ok=await printOrder({order_no:'TEST',created_at:Date.now(),items:[{qty:2,name:'Sample dish',unit:'plate'},{qty:1,name:'Fresh juice',unit:'glass'}],customer_first:'Test',base_total:25000,fulfilment:'delivery',prep_minutes:20,notes:'This is a test ticket'},biz,'both');g('vp-e').textContent=ok?'Sent to printer.':''};
+  g('vp-t').onclick=async function(){if(cfg().mode==='network'){g('vp-e').innerHTML='Network printers are tested from the Velos Print Bridge, not from this page. On the restaurant computer: <b>1)</b> install Node.js from nodejs.org, <b>2)</b> right-click the downloaded zip → Extract All, <b>3)</b> open the new folder and double-click <b>Test-Printer.bat</b>. Full steps are in READ-ME.txt inside the zip.';return}g('vp-e').textContent='Sending…';var ok=await printOrder({order_no:'TEST',created_at:Date.now(),items:[{qty:2,name:'Sample dish',unit:'plate'},{qty:1,name:'Fresh juice',unit:'glass'}],customer_first:'Test',base_total:25000,fulfilment:'delivery',prep_minutes:20,notes:'This is a test ticket'},biz,'both');g('vp-e').textContent=ok?'Sent to printer.':''};
   g('vp-b').onclick=async function(){try{await btConnect();g('vp-e').textContent='Connected to '+(BT.dev&&BT.dev.name||'printer')+'.'}catch(e){g('vp-e').textContent=e.message}}}
 
 /* ---------- order history ---------- */
