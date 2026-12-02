@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><script src="velos-cleanday.js?v=92"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velos Marketplace | Shops, Wholesale, Hotels & Venues in East Africa</title><meta name="description" content="Browse trusted shops, wholesalers, hotels and venues on The Velos Group. Order online. Pay Velos. We deliver.">
+<!doctype html><html lang="en"><head>
+<script src="velos-mode.js?v=112"></script><script src="velos-cleanday.js?v=92"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velos Marketplace | Shops, Wholesale, Hotels & Venues in East Africa</title><meta name="description" content="Browse trusted shops, wholesalers, hotels and venues on The Velos Group. Order online. Pay Velos. We deliver.">
 <link rel="icon" href="favicon.png"><link rel="stylesheet" href="foods.css">
 <style>
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}.hd a{color:var(--gold);text-decoration:none;font-weight:700}.hd img{height:38px;vertical-align:middle;margin-right:8px}
@@ -196,4 +197,5 @@ var LASTTRACK = null;
 function trackDoc(){ var o = LASTTRACK, c = lsGet('velos_cust') || {}; if(!o) return; var sub = 0, ls = (o.items || []).map(function(x){ sub += x.price * x.qty; return {name:x.name, qty:x.qty, unit:x.unit, price:x.price}; });
   VelosDocs.sheet({no:o.order_no, store:o.store, date:new Date(), mode:(o.total_ugx - sub) > 0 ? 'delivery' : 'pickup', delivery:Math.max(0, o.total_ugx - sub), customer:{name:c.n || '', phone:$('tp').value, email:c.e || '', address:''}, lines:ls, paid:o.payment_status === 'confirmed' ? o.amount_paid_ugx : 0}); }
 window.addEventListener('hashchange', route); route();
-</script><script src="velos-ai.js?v=1" defer></script><script src="velos-tabbar.js?v=2" defer></script></body></html>
+</script><script src="velos-ai.js?v=1" defer></script><script src="velos-tabbar.js?v=2" defer></script><script src="velos-rail.js?v=112" defer></script>
+</body></html>
