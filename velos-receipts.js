@@ -35,7 +35,7 @@
     if (logo) { try { doc.addImage(logo, 'JPEG', 15, 8, 24, 24); } catch (e) {} }
     doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.text('The Velos Group', 44, 17);
     doc.setFont('helvetica', 'italic'); doc.setFontSize(9); doc.setTextColor(232, 199, 102); doc.text('Anything. Anywhere. Precisely.', 44, 23);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(190, 200, 225); doc.text('Kampala, Uganda', 44, 29); doc.text('info@thevelosgroup.com  |  thevelosgroup.com', 44, 33);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(190, 200, 225); doc.text('Uganda', 44, 29); doc.text('info@thevelosgroup.com  |  thevelosgroup.com', 44, 33);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(232, 199, 102); doc.text('RECEIPT', 195, 18, { align: 'right' });
     doc.setFontSize(10); doc.setTextColor(255, 255, 255); doc.text('No. ' + clean(o.no), 195, 26, { align: 'right' }); doc.setFont('helvetica', 'normal'); doc.text('Date: ' + dmy(o.date), 195, 32, { align: 'right' });
     var y = 58;

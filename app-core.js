@@ -721,7 +721,7 @@ function sendInquiry(){
    in the same way later.
    ========================================================= */
 const SPOTLIGHT_SLIDES_STATIC = [
-  { tag:'Global Services — Active Division', title:'24/7 Emergency Dispatch', body:'Verified master technicians, zero compromise, anywhere in Kampala.', img:'services-hero-drone.jpg', media:'dark', cta:'Request Dispatch', link:'https://wa.me/256755215751?text=Hello%20Velos%2C%20I%20need%20emergency%20dispatch.' },
+  { tag:'Global Services — Active Division', title:'24/7 Emergency Dispatch', body:'Verified master technicians, zero compromise, anywhere in Uganda.', img:'services-hero-drone.jpg', media:'dark', cta:'Request Dispatch', link:'https://wa.me/256755215751?text=Hello%20Velos%2C%20I%20need%20emergency%20dispatch.' },
   { tag:'Global Designs — On Discount', title:'Branding & Packaging, On Discount', body:'Websites, logos, and product packaging — made to order, quoted individually.', img:'design-packaging-box.jpg', media:'light', cta:'Explore Designs', link:'designs.html' },
   { tag:'Gifts & Custom Sourcing', title:'Not Sure What to Get? Ask Velos.', body:'From a UGX 50,000 gift to a custom sourcing request — pre-ordered and prepared for you.', img:'https://images.pexels.com/photos/5725859/pexels-photo-5725859.jpeg?auto=compress&cs=tinysrgb&w=900', media:'dark', cta:'Find a Gift', link:'gifts.html' },
   { tag:'Partner Portal', title:'Join the Velos Elite Technician Network', body:'Formal application, verified network, fee deducted from your first payout.', img:'icon-facility-maintenance.jpg', media:'dark', cta:'Apply Now', link:'technicians.html' },

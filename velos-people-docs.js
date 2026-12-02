@@ -101,7 +101,7 @@
     doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(232, 199, 102); doc.text(doc.splitTextToSize(TITLE[kind], 70), 195, 13, { align: 'right' });
     doc.setFontSize(10); doc.setTextColor(255, 255, 255); doc.text('Ref ' + no, 195, 31, { align: 'right' }); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text('Approved ' + issued, 195, 36, { align: 'right' });
     var y = 54; doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(TX[0], TX[1], TX[2]);
-    doc.splitTextToSize('This agreement is between The Velos Group, Kampala, Uganda ("Velos") and the person named below ("the Contractor"). Velos has already signed it. Please read it carefully, and if you agree, sign and date it and return a copy to Velos.', 180).forEach(function (l) { doc.text(l, 15, y); y += 5; });
+    doc.splitTextToSize('This agreement is between The Velos Group, Uganda ("Velos") and the person named below ("the Contractor"). Velos has already signed it. Please read it carefully, and if you agree, sign and date it and return a copy to Velos.', 180).forEach(function (l) { doc.text(l, 15, y); y += 5; });
     y += 4; doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(GR[0], GR[1], GR[2]); doc.text('CONTRACTOR DETAILS', 15, y); y += 4;
     var rows = [['Full name', name], ['Role', ROLE[kind]], ['Velos ID number', no], ['Phone / WhatsApp', clean(p.phone)], ['National ID number', clean(p.id_number)], ['Town / area', clean(p.city)],
       kind === 'rider' ? ['Vehicle', [clean(p.vehicle), clean(p.plate)].filter(Boolean).join(' - ')] : null,

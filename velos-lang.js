@@ -126,7 +126,7 @@
   ['Send an Inquiry','Weereza ekibuuzo','Tuma swali'],
   ['Get a quote','Funa ekifaananyi ky’omuwendo','Pata nukuu'],
   ['Phone / WhatsApp','Essimu / WhatsApp','Simu / WhatsApp'],
-  ['Kampala, Uganda','Kampala, Uganda','Kampala, Uganda'],
+  ['Uganda','Uganda','Uganda'],
   ['Velos AI Assistant','Omuyambi wa Velos AI','Msaidizi wa Velos AI'],
   ['Ask about services, prices, orders...','Buuza ku buweereza, emiwendo, oda...','Uliza kuhusu huduma, bei, oda...'],
   ['Looking for something specific?','Onoonya ekintu ekigere?','Unatafuta kitu maalum?'],
