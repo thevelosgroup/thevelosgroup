@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="velos-mode.js?v=112"></script><script src="velos-cleanday.js?v=92"></script><script src="velos-splash.js"></script><link rel="preconnect" href="https://ptmedfjkapzqxltntynf.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="velos-mode.js?v=113"></script><script src="velos-cleanday.js?v=92"></script><script src="velos-splash.js"></script><link rel="preconnect" href="https://ptmedfjkapzqxltntynf.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta charset="UTF-8"><script>try{if(/\/index\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/index\.html$/,"")+location.search+location.hash)}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Velos – The Velos Group | Food Delivery, Services Near You & Online Shop, Uganda</title>
@@ -207,35 +207,73 @@
 </section>
 <section class="vfb" aria-label="Velos Foods">
 <style>
-.vfb{position:relative;max-width:1100px;margin:14px auto 6px;border-radius:26px;overflow:hidden;background:linear-gradient(125deg,#240a06 0,#6b240b 52%,#bd5410 100%);color:#fff;box-shadow:0 18px 40px rgba(60,20,5,.35)}
-.vfb-in{display:grid;grid-template-columns:1fr;gap:0}
-.vfb-t{padding:26px 22px 8px;position:relative;z-index:2}
-.vfb-k{display:inline-block;font:700 11.5px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ffd98a;background:rgba(255,255,255,.1);padding:5px 11px;border-radius:99px}
-.vfb h2{font:700 clamp(28px,6.4vw,46px)/1.05 "Cormorant Garamond","Fraunces",Georgia,serif;margin:12px 0 8px;color:#fff!important}
+.vfb{position:relative;max-width:1100px;margin:14px auto 6px;border-radius:28px;overflow:hidden;background:radial-gradient(120% 90% at 100% 0,#d4661a 0,rgba(212,102,26,0) 55%),linear-gradient(125deg,#1f0905 0,#5e2009 55%,#a8470d 100%);color:#fff;box-shadow:0 22px 46px rgba(60,20,5,.32)}
+.vfb:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.4px);background-size:18px 18px;opacity:.55;pointer-events:none}
+.vfb-in{position:relative;display:grid;grid-template-columns:1fr}
+.vfb-t{padding:26px 22px 6px;position:relative;z-index:2}
+.vfb-brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.vfb-ic{width:50px;height:50px;border-radius:16px;background:linear-gradient(145deg,#ffd98a,#f2a431);display:grid;place-items:center;box-shadow:0 8px 20px rgba(242,164,49,.4)}
+.vfb-ic svg{width:28px;height:28px}
+.vfb-bn{font:700 clamp(28px,6.4vw,40px)/1 "Cormorant Garamond","Fraunces",Georgia,serif;color:#ffe3a8;letter-spacing:.01em}
+.vfb-bs{display:block;font:600 11px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#ffcf99;margin-top:5px}
+.vfb h2{font:700 clamp(30px,7.4vw,52px)/1.04 "Cormorant Garamond","Fraunces",Georgia,serif;margin:14px 0 10px;color:#fff!important}
 .vfb h2 em{font-style:normal;color:#ffd98a}
 .vfb p{margin:0 0 14px;color:#ffe9cf;font-size:clamp(14.5px,2.5vw,17px);max-width:34em}
 .vfb-c{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
-.vfb-c a{text-decoration:none;font:700 15px system-ui,sans-serif;padding:13px 22px;border-radius:99px}
-.vfb-c .p{background:#ffc93c;color:#2b0d08}.vfb-c .s{border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.vfb-c a{text-decoration:none;font:700 15px system-ui,sans-serif;padding:14px 24px;border-radius:99px;transition:transform .15s}
+.vfb-c a:active{transform:scale(.97)}
+.vfb-c .p{background:linear-gradient(135deg,#ffd45c,#ffb21f);color:#2b0d08;box-shadow:0 8px 20px rgba(255,178,31,.35)}.vfb-c .s{border:1.5px solid rgba(255,255,255,.55);color:#fff;backdrop-filter:blur(6px)}
 .vfb-f{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 4px}
-.vfb-f span{font:600 12.5px system-ui,sans-serif;color:#ffe9cf;background:rgba(255,255,255,.1);padding:6px 11px;border-radius:99px}
-.vfb-p{position:relative;height:250px;margin-top:6px}
-.vfb-p img{position:absolute;object-fit:cover;border-radius:22px;box-shadow:0 14px 30px rgba(0,0,0,.45);border:3px solid rgba(255,255,255,.9)}
-.vfb-p .a{width:48%;height:215px;left:5%;top:20px;transform:rotate(-4deg)}
-.vfb-p .b{width:44%;height:200px;right:6%;top:8px;transform:rotate(3.5deg)}
+.vfb-f span{font:600 12.5px system-ui,sans-serif;color:#ffe9cf;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);padding:6px 11px;border-radius:99px}
+.vfb-p{position:relative;height:262px;margin-top:6px}
+.vfb-p img{position:absolute;object-fit:cover;border-radius:22px;box-shadow:0 16px 32px rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.92)}
+.vfb-p .a{width:48%;height:215px;left:5%;top:26px;transform:rotate(-4deg);animation:vfl 7s ease-in-out infinite}
+.vfb-p .b{width:44%;height:200px;right:6%;top:10px;transform:rotate(3.5deg);animation:vfl 8s ease-in-out -2s infinite}
 .vfb-p .c{display:none}
-@media(min-width:760px){.vfb-in{grid-template-columns:1.05fr 1fr;align-items:center}.vfb-t{padding:38px 34px}.vfb-p{height:330px;margin:0}.vfb-p .a{width:36%;height:300px;left:2%;top:34px}.vfb-p .b{width:34%;height:280px;left:36%;right:auto;top:10px}.vfb-p .c{display:block;width:30%;height:230px;right:3%;top:80px;transform:rotate(5deg)}}
+.vfb-g{position:absolute;z-index:3;font:700 12.5px system-ui,sans-serif;color:#2b0d08;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);padding:7px 12px;border-radius:99px;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.vfb-g.g1{left:7%;bottom:6px}.vfb-g.g2{right:8%;bottom:30px}
+.vfb-st{position:absolute;left:0;right:0;top:-6px;height:70px;pointer-events:none;z-index:2}
+.vfb-st path{fill:none;stroke:rgba(255,255,255,.5);stroke-width:3;stroke-linecap:round;opacity:0;animation:vfs 4.2s ease-in-out infinite}
+.vfb-st path:nth-child(2){animation-delay:1.2s}.vfb-st path:nth-child(3){animation-delay:2.4s}
+@keyframes vfs{0%{opacity:0;transform:translateY(16px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes vfl{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media(prefers-reduced-motion:reduce){.vfb-p img,.vfb-st path{animation:none}}
+@media(min-width:760px){.vfb-in{grid-template-columns:1.05fr 1fr;align-items:center}.vfb-t{padding:40px 34px}.vfb-p{height:372px;margin:0}.vfb-p .a{width:36%;height:300px;left:2%;top:40px}.vfb-p .b{width:34%;height:282px;left:36%;right:auto;top:12px}.vfb-p .c{display:block;width:30%;height:232px;right:3%;top:90px;transform:rotate(5deg);animation:vfl 9s ease-in-out -4s infinite}.vfb-g.g1{left:6%;bottom:14px}.vfb-g.g2{right:6%;bottom:28px}}
+/* light mode: a warm, bright version so nothing feels dark */
+:root[data-mode=light] .vfb{background:radial-gradient(120% 90% at 100% 0,#ffd9a3 0,rgba(255,217,163,0) 60%),linear-gradient(125deg,#fff8ea 0,#ffeccb 55%,#ffdcae 100%);color:#3a1a0c;box-shadow:0 18px 40px rgba(166,117,8,.18);border:1px solid #f0d9ad}
+:root[data-mode=light] .vfb:before{background-image:radial-gradient(rgba(166,90,10,.12) 1px,transparent 1.4px)}
+:root[data-mode=light] .vfb-bn{color:#9a5a05}:root[data-mode=light] .vfb-bs{color:#a8612a}
+:root[data-mode=light] .vfb h2{color:#2b140a!important}:root[data-mode=light] .vfb h2 em{color:#c2560e}
+:root[data-mode=light] .vfb p{color:#5a3a26}
+:root[data-mode=light] .vfb-c .s{border-color:#c2560e;color:#9a4309}
+:root[data-mode=light] .vfb-f span{background:rgba(255,255,255,.75);color:#6a3f22;border-color:#efd5a8}
+:root[data-mode=light] .vfb-st path{stroke:rgba(194,86,14,.4)}
+:root[data-mode=light] .vfb-p img{border-color:#fff;box-shadow:0 14px 30px rgba(120,70,10,.28)}
 </style>
 <div class="vfb-in">
  <div class="vfb-t">
-  <span class="vfb-k">Velos Foods</span>
-  <h2>Hungry? <em>Dinner is a tap away.</em></h2>
+  <div class="vfb-brand"><span class="vfb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3b1606" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v6M11 3v6M9 9V3"/><path d="M17 3c-2 2-3 4.5-3 7.5 0 1.4.8 2.5 2 2.5h1v8"/></svg></span><div><div class="vfb-bn">Velos Foods</div><span class="vfb-bs" id="vfb-k">Restaurants &middot; Delivered</span></div></div>
+  <h2 id="vfb-h">Hungry? <em>It&#39;s one tap away.</em></h2>
   <p>Order from Uganda&#39;s best restaurants and fresh-food vendors, delivered hot to your door. Treating someone you love? Add their address and we deliver.</p>
   <div class="vfb-c"><a class="p" href="foods.html">Order food now</a><a class="s" href="foods.html#restaurants">Explore restaurants</a></div>
-  <div class="vfb-f"><span>🚚 Free delivery on nearby orders</span><span>📍 Track your order live</span><span>📲 Pay with Mobile Money</span></div>
+  <div class="vfb-f"><span>🚚 Free delivery on nearby orders</span><span>📍 Track your order live</span><span>💳 Pay online, mobile money or cash on delivery</span></div>
  </div>
- <div class="vfb-p" aria-hidden="true"><img class="a" src="vfood-fish.webp" alt="" loading="lazy" width="520" height="706"><img class="b" src="vfood-noodles.webp" alt="" loading="lazy" width="520" height="706"><img class="c" src="vfood-platter.webp" alt="" loading="lazy" width="520" height="404"></div>
+ <div class="vfb-p">
+  <svg class="vfb-st" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M110 60c-10-12 10-18 0-30"/><path d="M200 60c-10-12 10-18 0-30"/><path d="M290 60c-10-12 10-18 0-30"/></svg>
+  <img class="a" src="vfood-fish.webp" alt="Grilled fish and chips" loading="lazy" width="520" height="706"><img class="b" src="vfood-noodles.webp" alt="Stir-fried noodles" loading="lazy" width="520" height="706"><img class="c" src="vfood-platter.webp" alt="Rice, chicken and noodle platter" loading="lazy" width="520" height="404">
+  <span class="vfb-g g1">🔥 Freshly cooked</span><span class="vfb-g g2">🚚 Delivered to your door</span>
+ </div>
 </div>
+<script>
+(function(){function m(){var h=(new Date().getUTCHours()+3)%24,k,t;
+ if(h>=5&&h<11){k='Breakfast';t='Good morning. <em>Breakfast is one tap away.</em>'}
+ else if(h>=11&&h<16){k='Lunch';t='Hungry for lunch? <em>It&#39;s one tap away.</em>'}
+ else if(h>=16&&h<18){k='Snack time';t='Afternoon cravings? <em>Sorted in one tap.</em>'}
+ else if(h>=18&&h<22){k='Dinner';t='Dinner time. <em>It&#39;s one tap away.</em>'}
+ else{k='Late night';t='Late-night cravings? <em>One tap away.</em>'}
+ var a=document.getElementById('vfb-h'),b=document.getElementById('vfb-k');if(a)a.innerHTML=t;if(b)b.textContent=k+' · Delivered'}
+ m();setInterval(m,600000)})();
+</script>
 </section>
 <section class="hm-run" aria-label="All Velos services"><div class="hm-tr" id="hm-tr"></div></section>
 <div class="hm-w" id="hm-hot"></div>
@@ -298,6 +336,6 @@
 
 
 <script src="app.js"></script>
-<script src="velos-landing.js" defer></script><script src="velos-home.js" defer></script><script src="velos-theme.js"></script><script>try{VelosTheme.init({})}catch(e){}</script><script src="velos-ai.js?v=1" defer></script><script src="velos-tabbar.js?v=2" defer></script><script src="velos-rail.js?v=112" defer></script>
+<script src="velos-landing.js" defer></script><script src="velos-home.js" defer></script><script src="velos-theme.js"></script><script>try{VelosTheme.init({})}catch(e){}</script><script src="velos-ai.js?v=1" defer></script><script src="velos-tabbar.js?v=2" defer></script><script src="velos-rail.js?v=113" defer></script>
 </body>
 </html>

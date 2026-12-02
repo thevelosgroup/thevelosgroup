@@ -69,3 +69,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 /* restaurant app: menu category chips */
 .mcs{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.mcs::-webkit-scrollbar{display:none}
 .mcs button{white-space:nowrap;border-radius:99px;padding:8px 14px;background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:600}.mcs button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+
+.fhtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 8px}.fhd{display:flex;align-items:center;gap:12px}
+i.fhi{font-style:normal;margin:0;flex:0 0 auto;width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#ffd98a,#e8a93a);color:#3b1606;display:grid;place-items:center;box-shadow:0 8px 20px rgba(232,169,58,.35)}.fhi svg{width:28px;height:28px}
+.fhtop h1{font-size:clamp(30px,7vw,42px);line-height:1.02;letter-spacing:.005em}
+.fhtk{text-decoration:none;flex:0 0 auto;border:1px solid var(--line);border-radius:99px;padding:9px 15px;font-weight:700;font-size:13.5px;color:var(--gold)!important;background:var(--card)}
+@media(max-width:520px){.fhtk{margin-left:64px}}
