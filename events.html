@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head>
-<script src="velos-mode.js?v=113"></script><script src="velos-cleanday.js?v=92"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d1f"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script src="velos-mode.js?v=114"></script><script src="velos-cleanday.js?v=92"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d1f"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Velos Global Events | Wedding, Decoration & Event Planners in Uganda</title>
 <meta name="description" content="Find trusted wedding planners, decorators, kwanjula and event specialists in Uganda. See real photos and videos, request quotes, and pay safely: Velos holds your money until the job is done.">
 <link rel="canonical" href="https://thevelosgroup.com/events.html">
@@ -103,5 +103,5 @@ async function pay(n, ph, kind){ var r = await db.rpc('event_pay_submit', {p_no:
 async function conf(n, ph){ var r = await db.rpc('event_customer_confirm', {p_no:n, p_phone:ph}); if(r.error) toast(r.error.message, 1); else toast('Thank you ✓'); trackOpen(n, ph); }
 async function disp(n, ph){ var r = await db.rpc('event_customer_dispute', {p_no:n, p_phone:ph, p_reason:$('dr').value}); if(r.error) toast(r.error.message, 1); else toast('Reported. Velos will review.'); trackOpen(n, ph); }
 route();
-</script><script src="velos-rail.js?v=113" defer></script>
+</script><script src="velos-rail.js?v=114" defer></script>
 </body></html>

@@ -5,12 +5,12 @@ var IT=[['All','🏠','index.html','Home'],['Food','🍽️','foods.html','Velos
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();if(page==='')page='index.html';
 var cur=-1;IT.forEach(function(x,i){if(x[2]===page)cur=i});
 if(cur<0)return;
-var css='.vrail{position:sticky;top:0;z-index:900;display:flex;align-items:center;gap:6px;padding:8px 10px;background:rgba(8,13,31,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(232,199,102,.18)}\
+var css='.vrail{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:6px;padding:8px 10px;background:rgba(8,13,31,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(232,199,102,.18)}\
 .vrail .vt{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.vrail .vt::-webkit-scrollbar{display:none}\
 .vrail a{flex:0 0 auto;scroll-snap-align:center;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;border:1px solid #33406f;color:#dfe5f7;text-decoration:none;font:600 13.5px system-ui,sans-serif;white-space:nowrap;background:rgba(255,255,255,.04);transition:background .15s,color .15s}\
 .vrail a.on{background:#e8c766;color:#080d1f;border-color:#e8c766}\
 .vrail button.vm{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid #33406f;background:rgba(255,255,255,.04);color:#e8c766;font-size:17px;cursor:pointer;padding:0;line-height:1}\
-:root[data-mode=light] .vrail{background:rgba(255,255,255,.94);border-color:#e2dac7}\
+:root[data-mode=light] .vrail{background:rgba(255,255,255,.94);border-color:#e8e4d8}\
 :root[data-mode=light] .vrail a{color:#3a4468;border-color:#d8cfb8;background:#fff}\
 :root[data-mode=light] .vrail a.on{background:#a67508;color:#fff;border-color:#a67508}\
 :root[data-mode=light] .vrail button.vm{border-color:#d8cfb8;background:#fff;color:#a67508}\
