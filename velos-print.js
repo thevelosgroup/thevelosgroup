@@ -13,32 +13,49 @@ function total(o){return o.base_total!=null?o.base_total:(o.total!=null?o.total:
 function itemsOf(o){return (o.items||[]).map(function(i){return{q:i.qty!=null?i.qty:(i.quantity||1),u:i.unit||'',n:i.name||i.title||''}})}
 
 /* ---------- line model shared by HTML + ESC/POS ---------- */
+/* The customer's notes field carries three things joined with " | ": chosen options ("Sides: Loaded Fries with Plantain, Fries"),
+   per-dish notes ("Dish notes: Chicken: no onions") and the customer's own general note. Split them so the kitchen sees each in its place. */
+function splitNotes(txt){var out={opt:{},dn:{},gen:[]};String(txt||'').split(' | ').forEach(function(seg){seg=seg.trim();if(!seg)return;
+  if(/^Sides:\s*/i.test(seg)){seg.replace(/^Sides:\s*/i,'').split(/;\s*/).forEach(function(p){var m=p.match(/^(.+?) with (.+)$/i);if(m)out.opt[m[1].trim().toLowerCase()]=m[2].trim()})}
+  else if(/^Dish notes:\s*/i.test(seg)){seg.replace(/^Dish notes:\s*/i,'').split(/;\s*/).forEach(function(p){var i=p.indexOf(':');if(i>0)out.dn[p.slice(0,i).trim().toLowerCase()]=p.slice(i+1).trim()})}
+  else out.gen.push(seg)});return out}
+function notesHtml(txt){var sn=splitNotes(txt),h='';
+  Object.keys(sn.opt).forEach(function(k){h+='<div class="m" style="margin-top:3px"><b style="color:#e8c766;font-size:11px;letter-spacing:.08em">OPTIONS</b> '+esc(k.replace(/\b\w/g,function(c){return c.toUpperCase()}))+': '+esc(sn.opt[k])+'</div>'});
+  Object.keys(sn.dn).forEach(function(k){h+='<div class="m" style="margin-top:3px"><b style="color:#e8c766;font-size:11px;letter-spacing:.08em">DISH NOTE</b> '+esc(k.replace(/\b\w/g,function(c){return c.toUpperCase()}))+': <i>'+esc(sn.dn[k])+'</i></div>'});
+  sn.gen.forEach(function(g){h+='<div class="m" style="margin-top:3px"><b style="color:#e8c766;font-size:11px;letter-spacing:.08em">CUSTOMER NOTE</b> '+esc(g)+'</div>'});return h}
 function lines(o,biz,kind){
-  var L=[],n=itemsOf(o);
+  var L=[],n=itemsOf(o),K=kind==='kitchen',sn=splitNotes(o.notes);
   L.push({t:'VELOS FOODS',c:1,b:1,big:1});
   if(biz&&biz!=='Velos Foods')L.push({t:biz,c:1,b:1});
-  L.push({t:kind==='kitchen'?'KITCHEN TICKET':'RECEIPT',c:1,b:1});
-  L.push({t:kind==='kitchen'?'=':'-'});
+  L.push({t:K?'KITCHEN TICKET':'RECEIPT',c:1});
+  L.push({t:K?'=':'-'});
   L.push({t:'ORDER #'+o.order_no,b:1,big:1});
   L.push({t:tm(o.created_at||Date.now())});
   if(o.fulfilment)L.push({t:o.fulfilment==='pickup'?'PICK-UP':'DELIVERY',b:1});
   if(o.customer_first||o.customer_name)L.push({t:'Customer: '+(o.customer_first||o.customer_name)});
-  L.push({t:kind==='kitchen'?'=':'-'});
-  n.forEach(function(i){L.push({t:i.q+' x '+i.n,b:1,big:kind==='kitchen'});if(i.u&&kind==='kitchen')L.push({t:'     ('+i.u+')'})});
-  if(o.notes){L.push({t:'-'});L.push({t:'NOTE: '+o.notes,b:1})}
-  L.push({t:kind==='kitchen'?'=':'-'});
-  if(kind!=='kitchen'){var t=total(o);if(t!=null)L.push({t:'Order value',r:ugx(t),b:1});if(o.payment_method)L.push({t:'Payment: '+String(o.payment_method).replace(/_/g,' ')});L.push({t:'-'});L.push({t:'Thank you!',c:1,b:1});L.push({t:'Ordered on Velos Foods',c:1});L.push({t:'thevelosgroup.com',c:1})}
+  L.push({t:K?'=':'-'});
+  n.forEach(function(i){var key=String(i.n).trim().toLowerCase();
+    L.push({t:i.q+' x '+i.n,b:1,it:1});
+    if(i.u&&K)L.push({t:'('+i.u+')',ind:1});
+    if(sn.opt[key])L.push({t:'Options: '+sn.opt[key],ind:1,opt:1});
+    if(sn.dn[key])L.push({t:'Note: '+sn.dn[key],ind:1,nt:1})});
+  if(sn.gen.length){L.push({t:'-'});L.push({t:'CUSTOMER NOTE',b:1});sn.gen.forEach(function(g){L.push({t:g})})}
+  L.push({t:K?'=':'-'});
+  if(!K){var t=total(o);if(t!=null)L.push({t:'Order value',r:ugx(t),b:1});if(o.payment_method)L.push({t:'Payment: '+String(o.payment_method).replace(/_/g,' ')});L.push({t:'-'});L.push({t:'Thank you!',c:1,b:1});L.push({t:'Ordered on Velos Foods',c:1});L.push({t:'thevelosgroup.com',c:1})}
   else{L.push({t:'Printed '+tm(Date.now()),c:1})}
   return L}
 
 /* ---------- browser / system printing (Wi-Fi, LAN, USB) ---------- */
 function ticketHtml(list,w){
   var body=list.map(function(l){
-    if(l.t==='=')return '<hr style="border-top:2px solid #000">';if(l.t==='-')return '<hr>';
-    var s='font-weight:'+(l.b?800:500)+';font-size:'+(l.big?'1.25em':'1em')+';text-align:'+(l.c?'center':'left');
-    if(l.r)return '<div style="display:flex;justify-content:space-between;'+s+'"><span>'+esc(l.t)+'</span><span>'+esc(l.r)+'</span></div>';
-    return '<div style="'+s+'">'+esc(l.t)+'</div>'}).join('');
-  return '<!doctype html><html><head><meta charset="utf-8"><title>Ticket</title><style>@page{size:'+w+'mm auto;margin:0}html,body{margin:0;padding:0}body{width:'+(w-6)+'mm;padding:2mm 3mm;font:12px/1.35 "Courier New",monospace;color:#000;background:#fff}hr{border:0;border-top:1px dashed #000;margin:4px 0}div{word-break:break-word}</style></head><body>'+body+'<div style="height:8mm"></div></body></html>'}
+    if(l.t==='=')return '<hr class="d">';if(l.t==='-')return '<hr>';
+    var al=l.c?'center':'left',fs=l.big?'15px':'12px';
+    if(l.r)return '<div style="display:flex;justify-content:space-between;font-weight:700;font-size:12px"><span>'+esc(l.t)+'</span><span>'+esc(l.r)+'</span></div>';
+    if(l.ind){var m=String(l.t).match(/^(Options|Note):\s*(.*)$/);
+      if(m)return '<div class="s"><span class="lb">'+m[1].toUpperCase()+'</span> '+(l.nt?'<i>'+esc(m[2])+'</i>':esc(m[2]))+'</div>';
+      return '<div class="s">'+esc(l.t)+'</div>'}
+    return '<div style="font-weight:'+(l.b?700:400)+';font-size:'+(l.it?'13px':fs)+';text-align:'+al+(l.it?';margin-top:6px':'')+';letter-spacing:'+(l.big?'.02em':'0')+'">'+esc(l.t)+'</div>'}).join('');
+  return '<!doctype html><html><head><meta charset="utf-8"><title>Ticket</title><style>@page{size:'+w+'mm auto;margin:0}html,body{margin:0;padding:0}body{width:'+(w-6)+'mm;padding:2mm 3mm;font:12px/1.4 "Helvetica Neue",Arial,sans-serif;color:#000;background:#fff}hr{border:0;border-top:1px solid #000;margin:6px 0}hr.d{border-top:2px solid #000}div{word-break:break-word}.s{margin:2px 0 0 14px;font-size:11.5px;line-height:1.35;padding-left:6px;border-left:2px solid #000}.lb{font-size:9.5px;font-weight:700;letter-spacing:.08em;margin-right:4px}</style></head><body>'+body+'<div style="height:8mm"></div></body></html>'}
 function printHtml(html){return new Promise(function(res){
   var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   var d=f.contentWindow.document;d.open();d.write(html);d.close();
@@ -49,10 +66,10 @@ function enc(list,w){
   var cols=w>=80?48:32,out=[0x1b,0x40];
   function add(s){for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);out.push(c<128?c:63)}}
   list.forEach(function(l){
-    out.push(0x1b,0x61,l.c?1:0);out.push(0x1b,0x45,l.b?1:0);out.push(0x1d,0x21,l.big?0x11:0);
+    out.push(0x1b,0x61,l.c?1:0);out.push(0x1b,0x45,l.b?1:0);out.push(0x1d,0x21,l.big?0x01:0);
     if(l.t==='-'||l.t==='='){add(new Array(cols+1).join(l.t))}
     else if(l.r){var a=l.t,b=l.r,sp=Math.max(1,cols-a.length-b.length);add(a+new Array(sp+1).join(' ')+b)}
-    else add(l.t);
+    else add((l.ind?'   ':'')+l.t);
     out.push(10)});
   out.push(0x1d,0x21,0,0x1b,0x45,0,10,10,10,0x1d,0x56,66,0);return new Uint8Array(out)}
 async function btConnect(){
@@ -116,5 +133,5 @@ function history(el,opts){
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv(data)],{type:'text/csv'}));a.download='orders-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
   return Promise.resolve(opts.load()).then(function(l){all=l||[];draw()})}
 
-window.VelosPrint={cfg:cfg,printOrder:printOrder,auto:auto,settings:settings,history:history,lines:lines};
+window.VelosPrint={cfg:cfg,printOrder:printOrder,auto:auto,settings:settings,history:history,lines:lines,notesHtml:notesHtml,html:function(o,b,k,w){return ticketHtml(lines(o,b,k),w||80)}};
 })();

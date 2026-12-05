@@ -100,6 +100,7 @@ var css='\
 :root[data-mode=light] .ag-c{background:#fff!important;border-color:#e8e4d8!important;color:#1b2140!important}\
 :root[data-mode=light] .ag-c *:not(a):not(button){color:#1b2140}\
 :root[data-mode=light] .ag-c p{color:#4d5673}\
+:root[data-mode=light] [data-vmb],:root[data-mode=light] [data-vmg],:root[data-mode=light] [data-vmi]{transition:none!important}\
 ';
 var s=document.createElement('style');s.id='velos-mode-css';s.textContent=css;(document.head||R).appendChild(s);
 window.VelosMode={get:function(){return R.getAttribute('data-mode')},set:function(x){apply(x);try{localStorage.setItem(K,x)}catch(e){}document.dispatchEvent(new CustomEvent('velosmode',{detail:x}))},toggle:function(){this.set(this.get()==='light'?'dark':'light');return this.get()}};
@@ -135,7 +136,10 @@ function unguard(){[].forEach.call(document.querySelectorAll('[data-vmg],[data-v
  if(e.hasAttribute('data-vmb')){var b=e.getAttribute('data-vmb');if(b==='-')e.style.removeProperty('background-color');else e.style.backgroundColor=b;e.removeAttribute('data-vmb')}e.removeAttribute('data-vmg');e.removeAttribute('data-vmo')})}
 var mt=0,pend=[];
 var OBS=null;
-function mo(muts){if(get()!=='light')return;muts.forEach(function(m){if(m.type==='childList'){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)pend.push(n)})}else if(m.type==='attributes'&&m.target.nodeType===1){var t=m.target;if(t.getAttribute('data-vmg')==='0')t.removeAttribute('data-vmg');pend.push(t)}});if(!mt&&pend.length)mt=setTimeout(function(){var p=pend;pend=[];mt=0;var seen=[];p.forEach(function(n){if(document.body.contains(n)&&seen.indexOf(n)<0){seen.push(n);guardAll(n)}})},250)}
+function syncGuard(n){/* runs inside the observer callback = before the browser paints, so new content never shows dark first */
+ if(n.nodeType!==1||!document.body.contains(n))return;var l=n.querySelectorAll('*'),c=0;guardEl(n);for(var i=0;i<l.length;i++){if(c++<900)guardEl(l[i]);else gq.push(l[i])}if(gq.length&&!gt)gt=setTimeout(gwork,16)}
+function mo(muts){if(get()!=='light')return;var list=[];muts.forEach(function(m){if(m.type==='childList'){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)list.push(n)})}else if(m.type==='attributes'&&m.target.nodeType===1){var t=m.target;if(t.getAttribute('data-vmg')==='0')t.removeAttribute('data-vmg');list.push(t)}});
+ var seen=[];list.forEach(function(n){if(seen.indexOf(n)<0){seen.push(n);syncGuard(n)}});if(OBS)OBS.takeRecords()}
 document.addEventListener('velosmode',function(e){if(e.detail==='light'){guardAll(document.body)}else unguard()});
 function floatBtn(){if(document.querySelector('.vrail')||document.getElementById('vm-fab'))return;var b=document.createElement('button');b.id='vm-fab';b.type='button';b.setAttribute('aria-label','Switch light or dark mode');
  b.style.cssText='position:fixed;right:58px;top:10px;z-index:8500;width:42px;height:42px;border-radius:50%;border:1px solid #33406f;background:rgba(15,23,48,.92);color:#e8c766;font-size:18px;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.3)';

@@ -63,7 +63,7 @@
       : IOS ? '<div class="m">On iPhone or iPad: tap the Share button in Safari, then <b>Add to Home Screen</b>.</div>'
       : '<div class="m">To install: open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</div>';
     o.innerHTML = '<div class="sh"><div class="hd"><h2>⚙ App settings</h2><button class="x" aria-label="Close">✕</button></div>'
-    + '<section><h3>Install</h3>' + inst + '</section>'
+    + '<section><h3>Install</h3>' + inst + '<div class="m" style="margin-top:8px">Windows, Mac, Android, iPhone or iPad: <a href="install.html" style="color:#e8c766">see all install options</a></div></section>'
     + '<section><h3>Internet</h3><div class="r"><span>Connection</span><span id="vap-on">' + (online ? pill('Online', 'ok') : pill('Offline', 'no')) + '</span></div>'
     + '<div class="r"><span>Network</span><span class="m">' + esc((con.effectiveType ? con.effectiveType.toUpperCase() : 'Unknown') + (con.downlink ? ' · about ' + con.downlink + ' Mbps' : '') + (con.saveData ? ' · data saver on' : '')) + '</span></div>'
     + '<div class="r"><span id="vap-pt" class="m">Test how fast Velos responds</span><button class="b g" id="vap-ping">Test</button></div></section>'
