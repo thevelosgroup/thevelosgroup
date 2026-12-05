@@ -29,7 +29,7 @@ body{background:radial-gradient(1200px 500px at 50% -120px,#13235f 0,var(--bg) 6
 #q{border-radius:99px;padding:12px 18px}
 #vview .grid{grid-template-columns:1fr;gap:14px}
 #vview .it{flex-direction:row;align-items:stretch;border-radius:16px;min-height:150px}
-#vview .it img{width:38%;max-width:230px;min-width:120px;height:auto;min-height:150px;flex:none;object-fit:cover}
+#vview .it img{width:36%;max-width:200px;min-width:112px;height:auto;aspect-ratio:1/1;align-self:flex-start;margin:12px 0 12px 12px;border-radius:12px;flex:none;object-fit:cover;object-position:center;image-rendering:auto}
 #vview .it .b2{padding:12px 14px;gap:4px}
 #vview .it h4{font-size:16px}
 #vview .it .row{justify-content:flex-start;gap:8px;margin-top:4px}
