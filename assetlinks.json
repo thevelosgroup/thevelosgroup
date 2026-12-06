@@ -1,0 +1,28 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls",
+   "delegate_permission/common.get_login_creds"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.thevelosgroup.twa",
+   "sha256_cert_fingerprints": [
+    "17:94:CC:CA:7C:78:A1:0F:D0:C8:1D:29:E4:06:4E:D9:BF:47:35:2E:44:6C:CF:EC:94:BA:9B:2E:12:23:2C:73"
+   ]
+  }
+ },
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls",
+   "delegate_permission/common.get_login_creds"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.thevelosgroup.customer",
+   "sha256_cert_fingerprints": [
+    "8B:3F:B5:93:7A:31:9A:78:78:F3:85:C7:A5:E7:90:0E:73:AF:5A:B0:D3:4F:C5:A2:D5:68:A1:FE:D8:32:D2:FC"
+   ]
+  }
+ }
+]

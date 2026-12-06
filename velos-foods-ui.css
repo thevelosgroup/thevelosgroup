@@ -56,3 +56,11 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 #vview .it .b2{min-width:0}
 #vview .it h4,#vview .it .m{overflow-wrap:anywhere}
 #vview .it .row input{width:84px}
+
+/* smoother, app-like feel */
+#vview .it img{background:linear-gradient(110deg,#141c3d 30%,#1d2858 50%,#141c3d 70%);background-size:200% 100%}
+:root[data-mode=light] #vview .it img{background:linear-gradient(110deg,#ece6d6 30%,#f6f1e4 50%,#ece6d6 70%);background-size:200% 100%}
+#vview .it{content-visibility:auto;contain-intrinsic-size:auto 260px}
+button,a,.it,.rc,.hi{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{overscroll-behavior-y:contain;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}body{padding-bottom:env(safe-area-inset-bottom)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

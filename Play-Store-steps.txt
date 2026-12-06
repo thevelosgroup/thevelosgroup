@@ -1,0 +1,36 @@
+PUTTING THE VELOS CUSTOMER APP ON GOOGLE PLAY: STEPS
+=====================================================
+
+BEFORE YOU START
+- You need a Google Play developer account: play.google.com/console, one-time fee of about US$25.
+- Google asks you to verify your identity. Have your national ID and a phone ready.
+- PERSONAL ACCOUNT vs ORGANISATION ACCOUNT:
+  * A personal account works now, but the store page shows YOUR legal name as the developer.
+  * An organisation account shows the company name but needs a registered company and a D-U-N-S number. Wait for registration if you want that.
+- IMPORTANT RULE FOR NEW PERSONAL ACCOUNTS: Google requires a closed test with at least 12 testers for 14 days in a row before you can publish to everyone. Plan for this: gather 12 people with Android phones and their Google email addresses.
+
+STEPS
+1. Sign in at play.google.com/console and click Create app.
+2. App name: Velos: Food, Shop & Services. Language: English. App or game: App. Free.
+3. Fill in the Store listing using Velos-store-listing.txt. Upload app-icon-512.png and feature-graphic-1024x500.png.
+4. Phone screenshots: take 4 to 8 real screenshots on your phone from inside the app (menu, a dish, cart, order tracking). Real screens only.
+5. App content: add the privacy policy link, the account deletion link, answer Data safety (see below), content rating and target audience (18 and over is simplest).
+6. Testing, then Closed testing, then Create track. Upload Velos.aab (the file ending in .aab from your PWABuilder package). Add your 12 testers by email.
+7. Testers install from the link Google gives you and keep the app for 14 days.
+8. After 14 days, click Apply for production, then upload the same file under Production and submit for review. Review usually takes a few days.
+
+DATA SAFETY: SUGGESTED ANSWERS (check each one is true for your app before you submit)
+- Data collected: name, phone number, email address, delivery address and approximate or precise location (used to deliver orders), order history, notification token (device ID).
+- Why: App functionality (delivering orders) and account management. Not used for advertising.
+- Shared with others: delivery details are given to the restaurant and rider to complete your order.
+- Encrypted in transit: Yes.
+- Users can request deletion: Yes, https://thevelosgroup.com/delete-account.html
+- Payments: say whether card or mobile-money details are handled by a payment provider and not stored by you. Confirm this before answering.
+
+KEEP SAFE
+- signing.keystore and signing-key-info.txt from this package. If you lose them you cannot update the app under the same key. Do not share them.
+
+APPLE APP STORE (iPhone)
+- Needs a Mac, Xcode and an Apple Developer account (about US$99 per year).
+- The Velos.zip you downloaded is the iPhone project. Apple often rejects apps that only show a website. To pass review (guideline 4.2), the app should offer real app features. Push notifications for order updates, and a polished native feel, help.
+- Recommended: get the Android app live first, then prepare the iPhone version once you have the Apple account and a Mac, or someone with one.

@@ -1,5 +1,8 @@
 (function(){var W=window;
-var UA=navigator.userAgent,IOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),SAF=IOS&&!/crios|fxios|edgios|opios/i.test(UA),STANDALONE=(function(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
+var UA=navigator.userAgent,IOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),SAF=IOS&&!/crios|fxios|edgios|opios/i.test(UA),STANDALONE=(function(){var r=false;try{r=['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches})||navigator.standalone===true||/^android-app:\/\//.test(document.referrer||'')}catch(e){}
+ try{if(r)localStorage.velosApp=String(Date.now());else{var t=Number(localStorage.velosApp||0);if(t&&Date.now()-t<7776e6)r=true}}catch(e){}return r})();
+addEventListener('appinstalled',function(){try{localStorage.velosApp=String(Date.now())}catch(e){}var b=document.getElementById('vpb');if(b)b.remove()});
+try{if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(a){if(a&&a.length){try{localStorage.velosApp=String(Date.now())}catch(e){}var b=document.getElementById('vpb');if(b)b.remove()}}).catch(function(){})}catch(e){}
 if(IOS){try{document.documentElement.className+=' ios'}catch(e){}}
 try{var st=document.createElement('style');st.textContent='body:has(.sheet) #vpb,body:has(#vob) #vpb,body:has(#hs) #vpb{display:none!important}';document.head.appendChild(st)}catch(e){}
 function lz(n){if(n.tagName==='IMG'){if(!n.hasAttribute('loading'))n.setAttribute('loading','lazy');if(!n.hasAttribute('decoding'))n.setAttribute('decoding','async')}else if(n.querySelectorAll)n.querySelectorAll('img').forEach(lz)}
@@ -54,3 +57,5 @@ W.VelosPWA={install:function(){if(dp){dp.prompt();return}var ua=navigator.userAg
   n.innerHTML='<span>Get alerts for new orders and updates?</span><button style="background:#e8c766;border:0;border-radius:8px;padding:8px 12px;font-weight:700">Turn on</button>';
   n.querySelector('button').onclick=function(){VelosPWA.ask().then(function(){n.remove()})};document.body.appendChild(n)}};
 })();
+
+(function(){try{var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;var done={};function pf(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;var u;try{u=new URL(a.href,location.href)}catch(x){return}if(u.origin!==location.origin||done[u.pathname]||/\.(apk|aab|zip|pdf|png|jpe?g|webp)$/i.test(u.pathname)||u.pathname===location.pathname)return;done[u.pathname]=1;var l=document.createElement('link');l.rel='prefetch';l.href=u.pathname+u.search;document.head.appendChild(l)}addEventListener('touchstart',pf,{passive:true});addEventListener('mouseover',pf,{passive:true})}catch(e){}})();
