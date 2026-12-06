@@ -14,6 +14,7 @@ h3{margin:30px 0 12px;font-size:20px}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .ap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}.ap b{font-size:17px}.ap span{color:var(--mut);font-size:14px;flex:1}
 .ap a{margin-top:8px;display:inline-block;text-align:center;background:var(--gold);color:#16192b;font-weight:700;text-decoration:none;border-radius:10px;padding:10px 14px;font-size:14px}
+.ap a.ap2{background:transparent;color:var(--gold);border:1px solid var(--line);margin-top:6px}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:6px}.why div{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--card);font-size:14px;color:var(--mut)}.why b{display:block;color:var(--txt);margin-bottom:3px;font-size:15px}
 .ft{margin-top:34px;color:var(--mut);font-size:13px}
 </style></head><body><div class="w">
@@ -29,8 +30,8 @@ h3{margin:30px 0 12px;font-size:20px}
 <p class="ft">The Velos apps for the Google Play and Apple app stores are being prepared. These installable versions work today on every device and will keep working alongside them.</p>
 </div>
 <script>
-var APPS=[['Velos Restaurant','Receive and manage orders, print kitchen tickets, set your hours and menu.','restaurant.html'],['Velos Rider','Accept deliveries, set your working hours and follow your jobs.','rider.html'],['Velos Vendor','Manage your shop or property, orders, stock and bookings.','vendor.html'],['Velos Agent','Track your referrals and your earnings.','agent.html'],['Velos Partner','Your partner dashboard and records.','partner.html'],['Velos Admin','Staff control centre for the Velos team.','admin.html']];
-document.getElementById('apps').innerHTML=APPS.map(function(a){return '<div class="ap"><b>'+a[0]+'</b><span>'+a[1]+'</span><a href="'+a[2]+'?install=1">Open and install</a></div>'}).join('');
+var APPS=[['Velos for customers','Order food, shop, book services and get things sourced. Get notified as your order moves.','customer','index.html'],['Velos Restaurant','Receive and manage orders, print kitchen tickets, set your hours and menu.','restaurant','restaurant.html'],['Velos Rider','Accept deliveries, set your working hours and follow your jobs.','rider','rider.html'],['Velos Vendor','Manage your shop or property, orders, stock and bookings.','vendor','vendor.html'],['Velos Agent','Track your referrals and your earnings.','agent','agent.html'],['Velos Partner','Your partner dashboard and records.','partner','partner.html']];
+document.getElementById('apps').innerHTML=APPS.map(function(a){var apk=a[2]==='rider'?'<a class="ap2" href="downloads/Velos-Rider.apk" download>Download for Android (APK)</a>':'';return '<div class="ap"><b>'+a[0]+'</b><span>'+a[1]+'</span><a href="'+a[3]+'?install=1">Open and install</a>'+apk+'<a class="ap2" href="install-'+a[2]+'.html">Details</a></div>'}).join('');
 var UA=navigator.userAgent,IOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 var P=IOS?'ios':/android/i.test(UA)?'android':/win/i.test(navigator.platform||UA)?'windows':/mac/i.test(navigator.platform||UA)?'mac':'windows';
 var T={android:['Android','Install on Android (Chrome)',['Tap <b>Open and install</b> under the app you need.','When the app opens, tap <b>Install now</b> in the box that appears. If you do not see it, tap the <b>⋮</b> menu and choose <b>Install app</b>.','Tap <b>Install</b>. The icon appears with your other apps.'],'Choose Install app, not Add to Home screen. Install app gives you the full app. Add to Home screen only makes a shortcut.'],

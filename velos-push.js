@@ -59,5 +59,7 @@
   function custBtn(phone, kind, no, cls){ return '<button class="' + (cls || 'g full') + '" id="vpc" onclick="VelosPush.cust(\'' + String(phone).replace(/[^0-9+]/g, '') + '\',\'' + kind + '\',' + Number(no) + ')">🔔 Get updates on this phone</button>'; }
   function cust(phone, kind, no){ var b = D.getElementById('vpc'); if(b){ b.disabled = true; b.textContent = 'Turning on…'; }
     enableCustomer(phone, kind, no).then(function(){ if(b){ b.textContent = '🔔 Updates are ON ✓'; } }).catch(function(e){ if(b){ b.disabled = false; b.textContent = '🔔 Get updates on this phone'; } alert(e.message); }); }
+  /* Customers who already allowed notifications: connect this order automatically so they get updates without another tap */
+  try{ new MutationObserver(function(){ var b = D.getElementById('vpc'); if(b && !b.dataset.auto && W.Notification && Notification.permission === 'granted'){ b.dataset.auto = '1'; setTimeout(function(){ if(!b.disabled) b.click(); }, 400); } }).observe(D.documentElement, {childList:true, subtree:true}); }catch(e){}
   W.VelosPush = {ping:ping, turnOn:turnOn, supported:supported, mount:mount, enableCustomer:enableCustomer, custBtn:custBtn, cust:cust};
 })();

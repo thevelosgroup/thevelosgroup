@@ -107,5 +107,36 @@
  },
  "edge_side_panel": {
   "preferred_width": 420
- }
+ },
+ "screenshots": [
+  {
+   "src": "/screenshots/apps-wide.png",
+   "sizes": "1280x720",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Install the Velos apps"
+  },
+  {
+   "src": "/screenshots/rider-wide.png",
+   "sizes": "1280x720",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Velos Rider"
+  },
+  {
+   "src": "/screenshots/apps-narrow.png",
+   "sizes": "720x1280",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Install the Velos apps"
+  },
+  {
+   "src": "/screenshots/rider-narrow.png",
+   "sizes": "720x1280",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Velos Rider"
+  }
+ ],
+ "handle_links": "preferred"
 }

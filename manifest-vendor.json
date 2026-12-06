@@ -45,5 +45,10 @@
  ],
  "launch_handler": {
   "client_mode": "focus-existing"
- }
+ },
+ "handle_links": "preferred",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ]
 }
