@@ -2,13 +2,13 @@
  "id": "/restaurant.html",
  "name": "Velos Restaurant",
  "short_name": "Restaurant",
- "description": "Velos restaurant orders and bookings",
+ "description": "Velos Restaurant: receive and accept orders with a sound alert, set preparation time, print kitchen tickets, manage your menu, bookings and payouts.",
  "lang": "en",
  "dir": "ltr",
  "start_url": "/restaurant.html",
  "scope": "/restaurant.html",
  "display": "standalone",
- "orientation": "portrait",
+ "orientation": "any",
  "background_color": "#03113e",
  "theme_color": "#03113e",
  "prefer_related_applications": false,
@@ -27,6 +27,12 @@
   {
    "src": "/icon-512.png",
    "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-1024.png",
+   "sizes": "1024x1024",
    "type": "image/png",
    "purpose": "any"
   },
@@ -50,5 +56,41 @@
  "display_override": [
   "standalone",
   "minimal-ui"
+ ],
+ "screenshots": [
+  {
+   "src": "/screenshots/restaurant-narrow.png",
+   "sizes": "720x1280",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Live orders waiting for your restaurant"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Live orders",
+   "short_name": "Orders",
+   "url": "/restaurant.html",
+   "icons": [
+    {
+     "src": "/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "edge_side_panel": {
+  "preferred_width": 420
+ },
+ "related_applications": [
+  {
+   "platform": "play",
+   "id": "com.thevelosgroup.restaurant"
+  },
+  {
+   "platform": "webapp",
+   "url": "https://thevelosgroup.com/manifest-restaurant.json"
+  }
  ]
 }
