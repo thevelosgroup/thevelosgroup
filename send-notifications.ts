@@ -4,7 +4,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-const BREVO = Deno.env.get('BREVO_API_KEY'), FROM = Deno.env.get('SENDER_EMAIL'), FROM_NAME = Deno.env.get('SENDER_NAME') ?? 'Velos Global';
+const BREVO = Deno.env.get('BREVO_API_KEY'), FROM = (Deno.env.get('SENDER_EMAIL') ?? '').trim().replace(/^["'<\s]+|["'>\s]+$/g, '') || undefined, FROM_NAME = Deno.env.get('SENDER_NAME') ?? 'Velos Global';
 const AT_USER = Deno.env.get('AT_USERNAME'), AT_KEY = Deno.env.get('AT_API_KEY'), AT_FROM = Deno.env.get('AT_SENDER');
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
@@ -21,7 +21,7 @@ function normPhone(p: string | null): string | null {
 
 async function sendEmail(to: string, kind: string, ref: string, message: string) {
   const [text, link] = message.split(' Track: ');
-  const label = kind === 'order' ? 'order #' + ref.slice(1) : kind === 'service' ? 'service request ' + ref : kind === 'gift' ? 'request ' + ref : 'design project ' + ref;
+  const label = kind === 'order' || kind === 'food' ? 'order #' + ref.replace(/^[A-Za-z]/, '') : kind === 'service' ? 'service request ' + ref : kind === 'gift' ? 'request ' + ref : 'design project ' + ref;
   const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px;background:#0f1730;color:#f4f1ea;border-radius:12px">
     <h2 style="color:#e8c766;font-family:Georgia,serif;margin:0 0 12px">The Velos Group</h2><p style="font-size:16px;line-height:1.5">${esc(text.replace(/^Velos: /, ''))}</p>
     ${link ? `<p><a href="${esc(link)}" style="display:inline-block;background:#e8c766;color:#080d1f;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Track your ${esc(label)}</a></p>` : ''}

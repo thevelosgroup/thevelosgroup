@@ -16,6 +16,7 @@ function itemsOf(o){return (o.items||[]).map(function(i){return{q:i.qty!=null?i.
 /* The customer's notes field carries three things joined with " | ": chosen options ("Sides: Loaded Fries with Plantain, Fries"),
    per-dish notes ("Dish notes: Chicken: no onions") and the customer's own general note. Split them so the kitchen sees each in its place. */
 function splitNotes(txt){var out={opt:{},dn:{},gen:[]};String(txt||'').split(' | ').forEach(function(seg){seg=seg.trim();if(!seg)return;
+  if(/^Rider note:\s*/i.test(seg)){out.rider=(out.rider?out.rider+' · ':'')+seg.replace(/^Rider note:\s*/i,'');return}
   if(/^Sides:\s*/i.test(seg)){seg.replace(/^Sides:\s*/i,'').split(/;\s*/).forEach(function(p){var m=p.match(/^(.+?) with (.+)$/i);if(m)out.opt[m[1].trim().toLowerCase()]=m[2].trim()})}
   else if(/^Dish notes:\s*/i.test(seg)){seg.replace(/^Dish notes:\s*/i,'').split(/;\s*/).forEach(function(p){var i=p.indexOf(':');if(i>0)out.dn[p.slice(0,i).trim().toLowerCase()]=p.slice(i+1).trim()})}
   else out.gen.push(seg)});return out}

@@ -57,7 +57,7 @@ function orderCard(x){var act=[],no=x.order_no;
   return VelosUI.order({id:'o-'+no,no:no,status:x.status,isNew:x.status==='placed',sub:x.created_at?VelosUI.date(x.created_at,1):'',
     steps:(x.status==='cancelled'||x.status==='rejected'||si==null)?null:{list:list,at:Math.max(si,0)},
     meta:[['Customer',x.customer_first],['Type',x.fulfilment==='pickup'?'Pick-up':'Delivery'],['Prep time',x.prep_minutes+' min'],['Payment',String(x.payment_method||'').replace(/_/g,' ')]],
-    items:x.items.map(function(i){return{qty:i.qty,unit:i.unit,name:i.name}}),note:x.notes||'',
+    items:x.items.map(function(i){return{qty:i.qty,unit:i.unit,name:i.name}}),note:String(x.notes||'').split(' | ').filter(function(z){return !/^Rider note:/i.test(z.trim())}).join(' | '),
     warn:x.penalty>0?'Delay penalty so far: <b>'+ugx(x.penalty)+'</b>':'',
     extra:tail,totals:[['Order value to you',x.base_total,'s']],
     actions:act.join(' ')+' <button class="g" onclick="help('+no+')">🆘 Need help</button>',actionsTop:act.length>0})}
