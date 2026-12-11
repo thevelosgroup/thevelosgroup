@@ -87,3 +87,14 @@ i.fhi{font-style:normal;margin:0;flex:0 0 auto;width:52px;height:52px;border-rad
 :root[data-mode=light] .fhero{background:linear-gradient(125deg,#fff8e6,#fdecc4 60%,#fbdca0)!important;border-color:#ecd9a6!important;color:#1b2140!important;box-shadow:0 14px 34px rgba(120,80,10,.15)!important}
 :root[data-mode=light] .fhero h2{color:#1b2140!important}:root[data-mode=light] .fhero p{color:#4a5373!important}:root[data-mode=light] .fh-k{color:#8a6208!important}
 :root[data-mode=light] .fh-ch span{background:#fff!important;color:#1b2140!important;border-color:#e6d8b0!important}
+
+/* Clover offer banner (tappable) */
+.cob{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:center;border-radius:20px;padding:20px;margin:6px 0 18px;overflow:hidden;background:radial-gradient(ellipse at 85% 35%,#2f5a35,#173222 60%,#0f2217);border:1px solid #3d6b44;color:#f7f1df;cursor:pointer;text-decoration:none;position:relative}
+.cob .eb{display:inline-block;background:#e8c766;color:#0b1230;font-weight:800;font-size:11px;letter-spacing:.16em;padding:5px 12px;border-radius:99px}
+.cob h2{font:italic 700 clamp(26px,5vw,38px)/1.08 Georgia,serif;margin:10px 0 8px;color:#f7f1df}.cob h2 em{color:#e8c766}
+.cob .fd{display:inline-block;background:#f7f1df;color:#0b1230;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}.cob .fd b{color:#c8502a}
+.cob .sm{font-size:13px;color:#cfdccb;margin:10px 0 12px}.cob .go{display:inline-block;background:#e8c766;color:#0b1230;font-weight:800;padding:11px 22px;border-radius:99px}
+.cob .ph{position:relative;height:230px}.cob .ph img{position:absolute;border-radius:50%;object-fit:cover;border:4px solid #f7f1df;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.cob .ph .a{width:190px;height:190px;right:14px;top:22px}.cob .ph .b{width:96px;height:96px;left:6px;top:0}.cob .ph .c{width:104px;height:104px;left:0;bottom:0}.cob .ph .d{width:88px;height:88px;right:0;bottom:-6px}
+.cob .pc10{position:absolute;right:-6px;top:-8px;width:92px;height:92px;border-radius:50%;background:#c8502a;color:#fff;display:grid;place-items:center;text-align:center;font-weight:800;line-height:1;border:3px solid #e8c766;box-shadow:0 8px 18px rgba(0,0,0,.4);z-index:2}.cob .pc10 b{font-size:26px;display:block}.cob .pc10 span{font-size:12px;color:#e8c766}
+@media(max-width:560px){.cob{grid-template-columns:1fr;padding:16px}.cob .ph{height:210px}}
