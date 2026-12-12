@@ -134,5 +134,27 @@ function history(el,opts){
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv(data)],{type:'text/csv'}));a.download='orders-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
   return Promise.resolve(opts.load()).then(function(l){all=l||[];draw()})}
 
-window.VelosPrint={cfg:cfg,printOrder:printOrder,auto:auto,settings:settings,history:history,lines:lines,notesHtml:notesHtml,html:function(o,b,k,w){return ticketHtml(lines(o,b,k),w||80)}};
+
+function ugxF(n){return 'UGX '+Math.round(n||0).toLocaleString('en-US')}
+function rollHtml(kind,o,w){
+  var T={receipt:'RECEIPT',quotation:'QUOTATION',invoice:'INVOICE'}[kind]||'RECEIPT',P={receipt:'RC',quotation:'QT',invoice:'INV'}[kind]||'RC';
+  var sub=(o.lines||[]).reduce(function(a,l){return a+l.price*l.qty},0),del=o.mode==='pickup'?0:(o.delivery||0),tot=sub+del,paid=Math.min(o.paid||0,tot),d=new Date(o.date||Date.now());
+  var ds=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  var r=function(a,b,bold){return '<div style="display:flex;justify-content:space-between;gap:8px'+(bold?';font-weight:700':'')+'"><span>'+a+'</span><span style="white-space:nowrap">'+b+'</span></div>'};
+  var h='<div style="text-align:center"><div style="font-size:17px;font-weight:800;letter-spacing:.04em">THE VELOS GROUP</div><div style="font-size:10.5px">Anything. Anywhere. Precisely.</div><div style="font-size:10.5px">Uganda &middot; thevelosgroup.com</div></div><hr class="d">'
+   +'<div style="text-align:center;font-size:16px;font-weight:800;letter-spacing:.12em">'+T+'</div><div style="text-align:center;font-size:11px">No. '+P+'-'+esc(o.no)+'<br>'+esc(ds)+'</div><hr>'
+   +'<div><b>'+esc((o.customer&&o.customer.name)||'Customer')+'</b></div>'+(o.customer&&o.customer.phone?'<div>'+esc(o.customer.phone)+'</div>':'')+(o.mode!=='pickup'&&o.customer&&o.customer.address?'<div style="font-size:11px">Deliver to: '+esc(o.customer.address)+'</div>':'')
+   +'<div style="font-size:11px">Order #'+esc(o.no)+' &middot; '+esc(o.store||'Velos')+'</div><hr>';
+  (o.lines||[]).forEach(function(l){h+='<div style="margin:3px 0"><div>'+esc(l.name)+'</div>'+r(l.qty+(l.unit?' '+l.unit:'')+' x '+ugxF(l.price),ugxF(l.price*l.qty))+'</div>'});
+  h+='<hr>'+r('Items',ugxF(sub))+(del?r('Delivery'+(o.km?' ('+o.km+' km)':''),ugxF(del)):'')+'<hr class="d">'+r(kind==='quotation'?'TOTAL QUOTED':'TOTAL',ugxF(tot),true);
+  if(kind==='receipt'){h+=r('Amount paid',ugxF(paid))+(tot-paid>0?r('Balance due',ugxF(tot-paid),true):'')}
+  if(kind==='invoice'){h+=r('Amount due',ugxF(tot-paid),true)}
+  if(o.method)h+='<div style="font-size:11px;margin-top:4px">Payment: '+esc(o.method)+'</div>';
+  h+='<hr>';
+  if(kind==='quotation')h+='<div style="font-size:10.5px;text-align:center">Valid for 7 days. Prices in Uganda Shillings. Goods subject to availability.</div>';
+  else h+='<div style="margin-top:16px;border-top:1px solid #000;font-size:10.5px;padding-top:2px">Goods received in good order by (name and signature)</div><div style="margin-top:14px;border-top:1px solid #000;font-size:10.5px;padding-top:2px">Date</div>';
+  h+='<div style="text-align:center;font-size:10.5px;margin-top:10px">Thank you for choosing The Velos Group<br>support@thevelosgroup.com</div>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>'+T+'</title><style>@page{size:'+w+'mm auto;margin:0}html,body{margin:0;padding:0}body{width:'+(w-6)+'mm;padding:2mm 3mm;font:12px/1.4 "Helvetica Neue",Arial,sans-serif;color:#000;background:#fff}hr{border:0;border-top:1px solid #000;margin:6px 0}hr.d{border-top:2px solid #000}div{word-break:break-word}</style></head><body>'+h+'<div style="height:10mm"></div></body></html>'}
+function roll(kind,o){return printHtml(rollHtml(kind,o,cfg().width||80))}
+window.VelosPrint={cfg:cfg,roll:roll,rollHtml:rollHtml,printOrder:printOrder,auto:auto,settings:settings,history:history,lines:lines,notesHtml:notesHtml,html:function(o,b,k,w){return ticketHtml(lines(o,b,k),w||80)}};
 })();
