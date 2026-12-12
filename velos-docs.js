@@ -93,6 +93,40 @@
     return { doc: doc, file: 'Velos-' + K.title[0] + K.title.slice(1).toLowerCase() + '-' + no.replace(/[^A-Za-z0-9-]/g, '') + '.pdf' };
   }
   function save(r) { r.doc.save(r.file); }
+
+  function ugxF(n) { return 'UGX ' + Math.round(n || 0).toLocaleString('en-US'); }
+  function hx(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rollHtml(kind, o, w) {
+    var T = { receipt: 'RECEIPT', quotation: 'QUOTATION', invoice: 'INVOICE' }[kind] || 'RECEIPT', P = { receipt: 'RC', quotation: 'QT', invoice: 'INV' }[kind] || 'RC';
+    var sub = (o.lines || []).reduce(function (a, l) { return a + l.price * l.qty; }, 0), del = o.mode === 'pickup' ? 0 : (o.delivery || 0), tot = sub + del, paid = Math.min(o.paid || 0, tot), d = new Date(o.date || Date.now());
+    var ds = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    var r = function (a, b, bold) { return '<div style="display:flex;justify-content:space-between;gap:8px' + (bold ? ';font-weight:700' : '') + '"><span>' + a + '</span><span style="white-space:nowrap">' + b + '</span></div>'; };
+    var c = o.customer || {};
+    var h = '<div style="text-align:center"><div style="font-size:17px;font-weight:800;letter-spacing:.04em">THE VELOS GROUP</div><div style="font-size:10.5px">Anything. Anywhere. Precisely.</div><div style="font-size:10.5px">Uganda &middot; thevelosgroup.com</div></div><hr class="d">'
+      + '<div style="text-align:center;font-size:16px;font-weight:800;letter-spacing:.12em">' + T + '</div><div style="text-align:center;font-size:11px">No. ' + P + '-' + hx(o.no) + '<br>' + hx(ds) + '</div><hr>'
+      + '<div><b>' + hx(c.name || 'Customer') + '</b></div>' + (c.phone ? '<div>' + hx(c.phone) + '</div>' : '') + (o.mode !== 'pickup' && c.address ? '<div style="font-size:11px">Deliver to: ' + hx(c.address) + '</div>' : '')
+      + '<div style="font-size:11px">Order #' + hx(o.no) + ' &middot; ' + hx(o.store || 'Velos') + '</div><hr>';
+    (o.lines || []).forEach(function (l) { h += '<div style="margin:3px 0"><div>' + hx(l.name) + '</div>' + r(l.qty + (l.unit ? ' ' + l.unit : '') + ' x ' + ugxF(l.price), ugxF(l.price * l.qty)) + '</div>'; });
+    h += '<hr>' + r('Items', ugxF(sub)) + (del ? r('Delivery' + (o.km ? ' (' + o.km + ' km)' : ''), ugxF(del)) : '') + '<hr class="d">' + r(kind === 'quotation' ? 'TOTAL QUOTED' : 'TOTAL', ugxF(tot), true);
+    if (kind === 'receipt') { h += r('Amount paid', ugxF(paid)) + (tot - paid > 0 ? r('Balance due', ugxF(tot - paid), true) : ''); }
+    if (kind === 'invoice') { h += r('Amount due', ugxF(tot - paid), true); }
+    if (o.method && kind !== 'quotation') h += '<div style="font-size:11.5px;margin-top:4px"><b>Paid by:</b> ' + hx(o.method) + '</div>';
+    h += '<hr>';
+    if (kind === 'quotation') h += '<div style="font-size:10.5px;text-align:center">Valid for 7 days. Prices in Uganda Shillings. Goods subject to availability.</div>';
+    else h += '<div style="margin-top:16px;border-top:1px solid #000;font-size:10.5px;padding-top:2px">Goods received in good order by (name and signature)</div><div style="margin-top:14px;border-top:1px solid #000;font-size:10.5px;padding-top:2px">Date</div>';
+    h += '<div style="text-align:center;font-size:10.5px;margin-top:10px">Thank you for choosing The Velos Group<br>support@thevelosgroup.com</div>';
+    return '<!doctype html><html><head><meta charset="utf-8"><title>' + T + '</title><style>@page{size:' + w + 'mm auto;margin:0}html,body{margin:0;padding:0}body{width:' + (w - 6) + 'mm;padding:2mm 3mm;font:12px/1.4 "Helvetica Neue",Arial,sans-serif;color:#000;background:#fff}hr{border:0;border-top:1px solid #000;margin:6px 0}hr.d{border-top:2px solid #000}div{word-break:break-word}</style></head><body>' + h + '<div style="height:10mm"></div>'
+      + '<script>window.onload=function(){setTimeout(function(){window.focus();window.print()},400)};window.onafterprint=function(){setTimeout(function(){window.close()},300)}<\/script></body></html>';
+  }
+  function roll(kind, o) {
+    var w = 80; try { w = Number(JSON.parse(localStorage.getItem('velosPrint') || '{}').width) || 80; } catch (e) {}
+    var html = rollHtml(kind, o, w), win = window.open('', '_blank', 'width=420,height=720');
+    if (win) { win.document.open(); win.document.write(html); win.document.close(); return true; }
+    var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+    var d = f.contentWindow.document; d.open(); d.write(html.replace(/<script>[\s\S]*<\/script>/, '')); d.close();
+    setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(function () { f.remove(); }, 2000); }, 400);
+    return false;
+  }
   function print(r) { try { r.doc.autoPrint(); var u = r.doc.output('bloburl'), w = window.open(u, '_blank'); if (w) return true; } catch (e) {} r.doc.save(r.file); return false; }
 
   var CSS = '#vdoc{position:fixed;inset:0;z-index:100000;background:rgba(4,8,20,.86);display:flex;align-items:flex-end;justify-content:center;font:15px/1.45 system-ui,sans-serif}#vdoc .bx{background:#0f1730;color:#f4f1ea;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;border:1px solid #2a3560}@media(min-width:700px){#vdoc{align-items:center}#vdoc .bx{border-radius:18px}}'
@@ -112,5 +146,5 @@
     document.body.appendChild(d); d.onclick = function (e) { if (e.target === d) d.remove(); }; document.getElementById('vdoc-x').onclick = function () { d.remove(); };
     d.querySelectorAll('button[data-k]').forEach(function (b) { b.onclick = function () { var er = document.getElementById('vdoc-er'); er.textContent = ''; b.disabled = true; b.textContent = '…'; make(b.getAttribute('data-k'), o).then(save).catch(function (e) { er.textContent = e.message || 'Could not create the document.'; }).then(function () { b.disabled = false; b.textContent = 'PDF'; }); }; });
   }
-  W.VelosDocs = { make: make, save: save, print: print, sheet: sheet };
+  W.VelosDocs = { make: make, save: save, print: print, roll: roll, sheet: sheet };
 })(window);
