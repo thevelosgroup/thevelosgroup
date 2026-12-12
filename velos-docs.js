@@ -84,7 +84,7 @@
     var sy = Math.max(y + 36, 232); if (sy > 262) { doc.addPage(); sy = 60; }
     if (sig) { try { doc.addImage(sig, 'PNG', 20, sy - 25, 36, 24.2); } catch (e) {} }
     try { if (W.VelosStamp) await W.VelosStamp.place(doc, 62, sy - 34, 34, { label: kind === 'receipt' ? (T.bal > 0 ? 'RECEIVED' : 'PAID') : K.stamp, date: date }); } catch (e) {}
-    doc.setDrawColor(GR[0], GR[1], GR[2]); doc.setLineWidth(.3); doc.line(15, sy, 75, sy);
+    doc.setDrawColor(GR[0], GR[1], GR[2]); doc.setLineWidth(.3); doc.line(15, sy, 75, sy); if (kind !== 'quotation') { doc.line(125, sy, 195, sy); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(TX[0], TX[1], TX[2]); doc.text('Goods received in good order by', 125, sy + 4.5); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(GR[0], GR[1], GR[2]); doc.text('Name and signature        Date: ____ / ____ / ______', 125, sy + 9); }
     doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(TX[0], TX[1], TX[2]); doc.text('The Velos Group', 15, sy + 4.5); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(GR[0], GR[1], GR[2]); doc.text('Authorised signatory', 15, sy + 9);
     doc.setFontSize(8); doc.text('This is a computer-generated ' + K.title.toLowerCase() + '. It is valid with the official Velos stamp and signature.', 15, 277);
     doc.setFillColor(NV[0], NV[1], NV[2]); doc.rect(0, 284, Wd, 13, 'F'); doc.setFillColor(GD[0], GD[1], GD[2]); doc.rect(0, 284, Wd, .8, 'F');
@@ -93,6 +93,7 @@
     return { doc: doc, file: 'Velos-' + K.title[0] + K.title.slice(1).toLowerCase() + '-' + no.replace(/[^A-Za-z0-9-]/g, '') + '.pdf' };
   }
   function save(r) { r.doc.save(r.file); }
+  function print(r) { try { r.doc.autoPrint(); var u = r.doc.output('bloburl'), w = window.open(u, '_blank'); if (w) return true; } catch (e) {} r.doc.save(r.file); return false; }
 
   var CSS = '#vdoc{position:fixed;inset:0;z-index:100000;background:rgba(4,8,20,.86);display:flex;align-items:flex-end;justify-content:center;font:15px/1.45 system-ui,sans-serif}#vdoc .bx{background:#0f1730;color:#f4f1ea;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;border:1px solid #2a3560}@media(min-width:700px){#vdoc{align-items:center}#vdoc .bx{border-radius:18px}}'
     + '#vdoc h3{margin:0 0 4px;color:#e8c766;font:600 22px Georgia,serif}#vdoc .who{font-size:13px;color:#b7c1e3;margin:2px 0 12px}'
@@ -111,5 +112,5 @@
     document.body.appendChild(d); d.onclick = function (e) { if (e.target === d) d.remove(); }; document.getElementById('vdoc-x').onclick = function () { d.remove(); };
     d.querySelectorAll('button[data-k]').forEach(function (b) { b.onclick = function () { var er = document.getElementById('vdoc-er'); er.textContent = ''; b.disabled = true; b.textContent = '…'; make(b.getAttribute('data-k'), o).then(save).catch(function (e) { er.textContent = e.message || 'Could not create the document.'; }).then(function () { b.disabled = false; b.textContent = 'PDF'; }); }; });
   }
-  W.VelosDocs = { make: make, save: save, sheet: sheet };
+  W.VelosDocs = { make: make, save: save, print: print, sheet: sheet };
 })(window);
