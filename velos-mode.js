@@ -4,7 +4,9 @@
 var K='velos_mode',R=document.documentElement;
 function get(){try{return localStorage.getItem(K)}catch(e){return null}}
 function apply(m){R.setAttribute('data-mode',m);try{var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',m==='light'?'#faf9f5':'#080d1f')}catch(e){}}
-var m=get();if(m!=='light'&&m!=='dark')m='dark';apply(m);
+/* Light mode is switched off until it is redesigned properly: the whole site is the Velos dark look. */
+var m='dark';try{localStorage.setItem(K,'dark')}catch(e){}apply(m);
+var hs=document.createElement('style');hs.textContent='#vm-fab,.vrail button.vm{display:none!important}';document.head.appendChild(hs);
 var css='\
 :root[data-mode=light]:not(.vm-r) body{opacity:0}:root[data-mode=light] body{transition:opacity .14s ease}\
 :root[data-mode=light]{color-scheme:light;\
@@ -135,7 +137,7 @@ var css='\
 :root[data-mode=light] [data-vmb],:root[data-mode=light] [data-vmg],:root[data-mode=light] [data-vmi]{transition:none!important}\
 ';
 var s=document.createElement('style');s.id='velos-mode-css';s.textContent=css;(document.head||R).appendChild(s);
-window.VelosMode={get:function(){return R.getAttribute('data-mode')},set:function(x){apply(x);try{localStorage.setItem(K,x)}catch(e){}document.dispatchEvent(new CustomEvent('velosmode',{detail:x}))},toggle:function(){this.set(this.get()==='light'?'dark':'light');return this.get()}};
+window.VelosMode={get:function(){return R.getAttribute('data-mode')},set:function(x){x='dark';apply(x);try{localStorage.setItem(K,x)}catch(e){}document.dispatchEvent(new CustomEvent('velosmode',{detail:x}))},toggle:function(){this.set(this.get()==='light'?'dark':'light');return this.get()}};
 
 /* swap white-V logos for the navy version on light backgrounds, add a toggle where the page has no rail */
 function logos(){var l=get()==='light'?'light':'dark';(document.images||[]).length;[].forEach.call(document.querySelectorAll('img'),function(i){var src=i.getAttribute('src')||'';var o=i.getAttribute('data-vm-src');
