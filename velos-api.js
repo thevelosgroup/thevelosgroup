@@ -94,9 +94,7 @@ function checkout(items, onDone){
     + '<div class="sum"><b>How would you like to receive your order?</b></div>'
     + '<label class="pm"><input type="radio" name="vxfu" value="delivery" checked> Delivery to my location</label><label class="pm"><input type="radio" name="vxfu" value="pickup"> Pick up at ' + esc(pk.n) + ' (no delivery fee)</label>'
     + '<input id="vx_n" placeholder="Full name *" value="' + esc(c.n) + '"><input id="vx_p" type="tel" placeholder="WhatsApp / phone number *" value="' + esc(c.p) + '"><input id="vx_e" type="email" placeholder="Email (for order updates and receipts)" value="' + esc(c.e) + '">'
-    + '<div id="vx_dl"><div class="sum"><b>Delivery location *</b><br>Search your area, use GPS, or drag the pin to your exact spot. The delivery fee is calculated from the distance and added to the amount you pay.</div>'
-    + '<div style="display:flex;gap:6px"><input id="vx_sq" placeholder="e.g. Ntinda, Kampala" style="margin:0"><button class="cx" id="vx_se" style="width:auto;margin:0">Search</button><button class="cx" id="vx_gp" style="width:auto;margin:0">📍</button></div>'
-    + '<div id="vx_map" style="height:220px;border-radius:10px;margin:8px 0;border:1px solid #2a3560"></div><input id="vx_a" placeholder="Building / landmark / directions *" value="' + esc(c.a) + '"></div>'
+    + '<div id="vx_dl"><div id="vx_loc"></div></div>'
     + '<div id="vx_pk" class="sum" style="display:none"><b>Pick-up station</b><br>' + esc(pk.n) + '<br>' + esc(pk.a) + '<br><br>' + esc(pk.note) + '</div>'
     + '<div class="sum" id="vx_tot"></div>'
     + '<button type="button" class="cx" onclick="vxDraft()">📝 Get a quotation or invoice (PDF)</button>'
@@ -106,7 +104,7 @@ function checkout(items, onDone){
     '<button class="go" id="vx_go">Place order</button>');
   var goBtn = document.getElementById('vx_go'), el = function(i){ return document.getElementById(i); };
   function docOrd(extra){ var dl = mode === 'pickup' ? 0 : fee, v = function(i){ return el(i) ? el(i).value.trim() : ''; };
-    return Object.assign({store:'Velos Global Shop', date:new Date(), mode:mode, km:km, delivery:dl, customer:{name:v('vx_n'), phone:v('vx_p'), email:v('vx_e'), address:mode === 'pickup' ? 'Pick-up at ' + pk.n : (v('vx_a') + (v('vx_sq') ? ' · ' + v('vx_sq') : ''))},
+    return Object.assign({store:'Velos Global Shop', date:new Date(), mode:mode, km:km, delivery:dl, customer:{name:v('vx_n'), phone:v('vx_p'), email:v('vx_e'), address:mode === 'pickup' ? 'Pick-up at ' + pk.n : ((LOC && LOC.get() ? LOC.get().text : ''))},
       lines:items.map(function(it){ var p = PRODUCTS.find(function(x){ return x.id === it.product_id; }) || {}; return {name:p.name || it.product_id, qty:it.qty, unit:'piece', price:effPrice(p) || 0}; }), paid:0}, extra || {}); }
   window.vxDraft = function(){ if(!window.VelosDocs){ alert('Documents are loading. Please try again in a moment.'); return; } if(el('vx_n').value.trim().length < 2){ alert('Enter your name so it appears on the document.'); return; } VelosDocs.sheet(docOrd(), {draft:true}); };
   function totUI(){
@@ -118,36 +116,33 @@ function checkout(items, onDone){
   }
   function hav(a1, b1, c2, d2){ var p = Math.PI / 180, x = Math.sin((c2 - a1) * p / 2), y = Math.sin((d2 - b1) * p / 2), h = x * x + Math.cos(a1 * p) * Math.cos(c2 * p) * y * y; return 12742 * Math.asin(Math.sqrt(h)); }
   function setPin(a1, o1){
-    pin.setLatLng([a1, o1]); map.panTo([a1, o1]); var og = null; origins().forEach(function(q){ var dd = hav(q.lat, q.lng, a1, o1); if(!og || dd > og.d) og = {lat:q.lat, lng:q.lng, d:dd}; }); var st = og.d;
+    var tok = ++routeTok, og = null; origins().forEach(function(q){ var dd = hav(q.lat, q.lng, a1, o1); if(!og || dd > og.d) og = {lat:q.lat, lng:q.lng, d:dd}; }); var st = og.d;
     function money(){ fee = Math.max(Math.round(km * RULES.perKm / 100) * 100, RULES.minFee || 0); pinned = true; totUI(); }
     km = Math.round(st * 1.3 * 10) / 10; money();
     fetch('https://router.project-osrm.org/route/v1/driving/' + og.lng + ',' + og.lat + ';' + o1 + ',' + a1 + '?overview=false').then(function(r){ return r.json(); })
-      .then(function(j){ if(j.routes && j.routes[0]){ km = Math.max(Math.round(j.routes[0].distance / 100) / 10, Math.round(st * 10) / 10); money(); } }).catch(function(){});
+      .then(function(j){ if(tok === routeTok && j.routes && j.routes[0]){ km = Math.max(Math.round(j.routes[0].distance / 100) / 10, Math.round(st * 10) / 10); money(); } }).catch(function(){});
   }
   totUI();
-  document.querySelectorAll('input[name=vxfu]').forEach(function(r){ r.onchange = function(){ mode = r.value; el('vx_dl').style.display = mode === 'delivery' ? '' : 'none'; el('vx_pk').style.display = mode === 'pickup' ? '' : 'none'; if(map) setTimeout(function(){ map.invalidateSize(); }, 200); totUI(); }; });
-  (function(cb){
-    if(window.L) return cb();
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(l);
-    var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'; sc.onload = cb; document.head.appendChild(sc);
-  })(function(){
-    map = L.map('vx_map').setView([RULES.oLat, RULES.oLng], 11); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
-    pin = L.marker([RULES.oLat, RULES.oLng], {draggable:true}).addTo(map); pin.on('dragend', function(){ var q = pin.getLatLng(); setPin(q.lat, q.lng); }); map.on('click', function(e){ setPin(e.latlng.lat, e.latlng.lng); });
-    setTimeout(function(){ map.invalidateSize(); }, 300);
-    el('vx_gp').onclick = function(){ if(!navigator.geolocation){ alert('GPS is not available. Search or tap the map.'); return; } navigator.geolocation.getCurrentPosition(function(p){ map.setView([p.coords.latitude, p.coords.longitude], 16); setPin(p.coords.latitude, p.coords.longitude); }, function(){ alert('Could not get your location. Search or tap the map.'); }, {enableHighAccuracy:true, timeout:15000}); };
-    el('vx_se').onclick = function(){ var q = el('vx_sq').value.trim(); if(!q) return;
-      fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ug,ke,tz,rw,bi,ss&q=' + encodeURIComponent(q)).then(function(r){ return r.json(); })
-        .then(function(j){ if(j[0]){ map.setView([+j[0].lat, +j[0].lon], 16); setPin(+j[0].lat, +j[0].lon); } else alert('Place not found. Try another name or tap the map.'); }).catch(function(){ alert('Search is unavailable. Tap the map instead.'); }); };
+  document.querySelectorAll('input[name=vxfu]').forEach(function(r){ r.onchange = function(){ mode = r.value; el('vx_dl').style.display = mode === 'delivery' ? '' : 'none'; el('vx_pk').style.display = mode === 'pickup' ? '' : 'none'; setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(x){} }, 200); totUI(); }; });
+  var LOC = null, routeTok = 0;
+  function needJs(src, ok, cb){ if(ok()) return cb(); var x = document.createElement('script'); x.src = src; x.onload = cb; x.onerror = cb; document.head.appendChild(x); }
+  needJs('velos-places.js?v=1', function(){ return !!window.VelosPlaces; }, function(){
+    needJs('velos-location.js?v=136', function(){ return !!window.VelosLoc; }, function(){
+      if(!window.VelosLoc){ el('vx_loc').innerHTML = '<p class="sum">The map could not load. Please check your internet and try again.</p>'; return; }
+      LOC = VelosLoc.field('vx_loc', {title:'Delivery location', receiver:true, text:c.a || '', onChange:function(st){ if(st && st.lat != null) setPin(st.lat, st.lng); }});
+    });
   });
   goBtn.onclick = function(){
-    var g = function(i){ return el(i).value.trim(); }, n = g('vx_n'), p = g('vx_p'), e = g('vx_e'), a = g('vx_a'), o = g('vx_o'), pm = document.querySelector('input[name=vxpm]:checked').value;
+    var g = function(i){ return el(i).value.trim(); }, n = g('vx_n'), p = g('vx_p'), e = g('vx_e'), o = g('vx_o'), lv = (mode === 'delivery' && LOC) ? LOC.get() : null, a = lv ? lv.text : '', pm = document.querySelector('input[name=vxpm]:checked').value;
     if(n.length < 2 || p.length < 7){ alert('Please enter your name and phone number.'); return; }
-    if(mode === 'delivery' && (a.length < 3 || !pinned)){ alert('Please pin your delivery location on the map and add a landmark or building.'); return; }
+    if(mode === 'delivery' && (!lv || !pinned)){ alert('Please pin your delivery location on the map first. Search your area, use GPS, or tap the map.'); return; }
+    if(mode === 'delivery' && a.length < 3){ alert('Please add a building, landmark or directions so the rider can find you.'); return; }
+    if(mode === 'delivery' && lv.receiverError){ alert(lv.receiverError); return; }
     try { localStorage.setItem('velosContact', JSON.stringify({n:n, p:p, e:e, a:a})); } catch(x){}
     var dd = docOrd();
     goBtn.disabled = true; goBtn.textContent = 'Placing order…';
-    var ll = mode === 'delivery' ? pin.getLatLng() : null, label = {cash:'Cash on delivery or collection', mtn:'MTN Mobile Money', airtel:'Airtel Money'}[pm] + (bulk ? ' (bulk order, ' + pct + '% deposit)' : '');
-    var body = {p_name:n, p_phone:p, p_email:e || null, p_address:mode === 'pickup' ? 'Pick-up at ' + pk.n : a + (g('vx_sq') ? ' · ' + g('vx_sq') : ''), p_payment:label, p_notes:o, p_items:items};
+    var ll = mode === 'delivery' ? {lat:lv.lat, lng:lv.lng} : null, label = {cash:'Cash on delivery or collection', mtn:'MTN Mobile Money', airtel:'Airtel Money'}[pm] + (bulk ? ' (bulk order, ' + pct + '% deposit)' : '');
+    var body = {p_name:n, p_phone:p, p_email:e || null, p_address:mode === 'pickup' ? 'Pick-up at ' + pk.n : a, p_payment:label, p_notes:o, p_items:items};
     api('rpc/place_order_v4', {method:'POST', body:Object.assign({p_lat:ll ? ll.lat : null, p_lng:ll ? ll.lng : null, p_km:mode === 'delivery' ? km : null, p_fulfilment:mode}, body)})
       .catch(function(err){
         if(!/place_order_v4|PGRST202|schema cache/.test(String(err.message))) throw err;
