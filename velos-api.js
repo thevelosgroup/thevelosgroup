@@ -126,7 +126,7 @@ function checkout(items, onDone){
   document.querySelectorAll('input[name=vxfu]').forEach(function(r){ r.onchange = function(){ mode = r.value; el('vx_dl').style.display = mode === 'delivery' ? '' : 'none'; el('vx_pk').style.display = mode === 'pickup' ? '' : 'none'; setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(x){} }, 200); totUI(); }; });
   var LOC = null, routeTok = 0;
   function needJs(src, ok, cb){ if(ok()) return cb(); var x = document.createElement('script'); x.src = src; x.onload = cb; x.onerror = cb; document.head.appendChild(x); }
-  needJs('velos-places.js?v=1', function(){ return !!window.VelosPlaces; }, function(){
+  needJs('velos-places.js?v=137', function(){ return !!window.VelosPlaces; }, function(){
     needJs('velos-location.js?v=136', function(){ return !!window.VelosLoc; }, function(){
       if(!window.VelosLoc){ el('vx_loc').innerHTML = '<p class="sum">The map could not load. Please check your internet and try again.</p>'; return; }
       LOC = VelosLoc.field('vx_loc', {title:'Delivery location', receiver:true, text:c.a || '', onChange:function(st){ if(st && st.lat != null) setPin(st.lat, st.lng); }});

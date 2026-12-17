@@ -15,7 +15,7 @@
     var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'; s.onload = function(){ cb(false); }; s.onerror = function(){ cb(true); }; document.head.appendChild(s);
   }
   function css(){ if(document.getElementById('vl-css')) return; var s = document.createElement('style'); s.id = 'vl-css'; s.textContent = CSS; document.head.appendChild(s); }
-  function lp(cb){ if(W.VelosPlaces) return cb(); var s = document.createElement('script'); s.src = 'velos-places.js?v=1'; s.onload = cb; document.head.appendChild(s); }
+  function lp(cb){ if(W.VelosPlaces) return cb(); var s = document.createElement('script'); s.src = 'velos-places.js?v=137'; s.onload = cb; document.head.appendChild(s); }
   var uid = 0;
   function build(box, o){
     css(); var n = ++uid, id = function(x){ return 'vl' + x + n; };
