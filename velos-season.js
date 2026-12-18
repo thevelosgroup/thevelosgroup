@@ -109,7 +109,7 @@
       + h + ' .card,' + h + ' .c{border-color:rgba(246,214,138,.28)}';
     return c; }
   function deco(id, S){
-    var st = D.createElement('style'); st.textContent = CSS + '#vth-fx{display:none!important}' + (S.skin ? skinCss(id, S.skin) : ''); D.head.appendChild(st); CALM = !!(S.skin && S.skin.calm);
+    var st = D.createElement('style'); st.textContent = CSS + '#vth-fx{display:none!important}' + (S.skin && D.documentElement.getAttribute('data-mode') !== 'light' ? skinCss(id, S.skin) : ''); D.head.appendChild(st); CALM = !!(S.skin && S.skin.calm);
     if(S.skin && S.skin.font && !D.getElementById('vse-font')){ var lk = D.createElement('link'); lk.id = 'vse-font'; lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap'; D.head.appendChild(lk); }
     D.documentElement.style.setProperty('--vth', S.accent); D.documentElement.classList.add('vse', 'vse-' + id);
     var s = D.createElement('div'); s.id = 'vse-st';
