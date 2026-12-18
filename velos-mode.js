@@ -5,7 +5,8 @@ var K='velos_mode',R=document.documentElement;
 function get(){try{return localStorage.getItem(K)}catch(e){return null}}
 function apply(m){R.setAttribute('data-mode',m);try{var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',m==='light'?'#faf9f5':'#080d1f')}catch(e){}}
 /* Light mode is switched off until it is redesigned properly: the whole site is the Velos dark look. */
-var m='dark';try{localStorage.setItem(K,'dark')}catch(e){}apply(m);
+var m='dark';try{var qs=new URLSearchParams(location.search).get('mode');if(qs==='light'||qs==='dark')localStorage.setItem('velos_mode_preview',qs);if(localStorage.getItem('velos_mode_preview')==='light')m='light';localStorage.setItem(K,m)}catch(e){}apply(m);
+if(m==='light'){document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('button');b.textContent='Light preview · tap to exit';b.style.cssText='position:fixed;left:10px;bottom:84px;z-index:2147483000;background:#0b1230;color:#e8c766;border:1px solid #e8c766;border-radius:99px;padding:7px 13px;font:600 12px sans-serif;opacity:.92';b.onclick=function(){try{localStorage.setItem('velos_mode_preview','dark')}catch(e){}location.reload()};document.body.appendChild(b)})}
 var hs=document.createElement('style');hs.textContent='#vm-fab,.vrail button.vm{display:none!important}';document.head.appendChild(hs);
 var css='\
 :root[data-mode=light]:not(.vm-r) body{opacity:0}:root[data-mode=light] body{transition:opacity .14s ease}\
