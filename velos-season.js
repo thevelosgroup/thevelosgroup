@@ -40,7 +40,7 @@
   /* ---------- effects engine ---------- */
   var cv, cx, P = [], W0 = 0, H0 = 0, run = false, t0 = 0, last = 0, spawnAt = 0, kind = '', colors = [], stopAfter = 90000, dpr = 1;
   function rnd(a, b){ return a + Math.random() * (b - a); }
-  function size(){ dpr = Math.min(2, W.devicePixelRatio || 1); W0 = innerWidth; H0 = innerHeight; cv.width = W0 * dpr; cv.height = H0 * dpr; cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px'; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function size(){ dpr = Math.min(1.25, W.devicePixelRatio || 1); W0 = innerWidth; H0 = innerHeight; cv.width = W0 * dpr; cv.height = H0 * dpr; cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px'; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   function burst(x, y, col){ var n = W0 < 500 ? 46 : 78, hue = col || colors[(Math.random() * colors.length) | 0]; for(var i = 0; i < n; i++){ var a = Math.PI * 2 * i / n + rnd(-.05, .05), sp = rnd(1.2, 4.8) * (Math.random() < .25 ? .55 : 1); P.push({k:'p', x:x, y:y, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, life:rnd(55, 95), age:0, c:Math.random() < .2 ? '#ffffff' : hue, r:rnd(1.2, 2.4)}); } }
   function spawn(now){
     if(kind === 'fireworks'){ if(now > spawnAt){ spawnAt = now + rnd(500, 1300); P.push({k:'r', x:rnd(W0 * .12, W0 * .88), y:H0 + 10, vx:rnd(-.5, .5), vy:-rnd(7.5, 11), ty:rnd(H0 * .12, H0 * .5), c:colors[(Math.random() * colors.length) | 0]}); } }
@@ -53,7 +53,7 @@
     else if(kind === 'sparkle'){ if(now > spawnAt && P.length < 40){ spawnAt = now + 160; P.push({k:'x', x:rnd(0, W0), y:rnd(0, H0), life:rnd(40, 80), age:0, r:rnd(2, 6), c:colors[(Math.random() * colors.length) | 0]}); } }
   }
   var FW = false, CALM = false;
-  function frame(now){ if(!run) return; requestAnimationFrame(frame); if(D.hidden){ last = now; return; }
+  function frame(now){ if(!run) return; requestAnimationFrame(frame); if(D.hidden || W.__vscr){ last = now; return; }
     var dt = Math.min(2.2, (now - (last || now)) / 16.67); last = now;
     if(now - t0 > stopAfter){ fade = true; }
     cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = kind === 'fireworks' ? 'rgba(0,0,0,.2)' : 'rgba(0,0,0,1)'; cx.fillRect(0, 0, W0, H0); cx.globalCompositeOperation = 'lighter';

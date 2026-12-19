@@ -25,6 +25,9 @@ window.fetch=function(i,o){
 };
 /* when a new version of the site is installed, refresh the page once so nobody keeps seeing the old one */
 try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){var rl=0;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl)return;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;rl=1;location.reload()})}}catch(e){}
+/* smooth scrolling: skip drawing cards that are off screen, and pause festive animation while the finger is moving */
+try{var st=document.createElement('style');st.textContent='.product-card,.rc,.it,.vu-o{content-visibility:auto;contain-intrinsic-size:auto 430px}html.vsc #vse-st{animation-play-state:paused!important}';(document.head||document.documentElement).appendChild(st);
+var sT=0;addEventListener('scroll',function(){if(!window.__vscr){window.__vscr=1;document.documentElement.classList.add('vsc')}clearTimeout(sT);sT=setTimeout(function(){window.__vscr=0;document.documentElement.classList.remove('vsc')},140)},{passive:true,capture:true})}catch(e){}
 /* connect to the database and fonts early */
 function pc(h){var l=document.createElement('link');l.rel='preconnect';l.href=h;l.crossOrigin='';(document.head||document.documentElement).appendChild(l)}
 var DASH=/\/(admin|agent|vendor|partner|restaurant|rider|events-pro)(\.html)?\/?$/.test(location.pathname);
