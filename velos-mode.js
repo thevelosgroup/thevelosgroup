@@ -125,6 +125,7 @@ var css='\
 :root[data-mode=light] .vu-note b,:root[data-mode=light] .vu-note label{color:#5c4106!important}\
 :root[data-mode=light] #vm-fab{background:#fff!important}\
 @media(min-width:1000px){#vm-fab{left:auto!important;right:22px!important;bottom:96px!important}}\
+:root[data-mode=light] *{-webkit-mask-image:none!important;mask-image:none!important}\
 :root[data-mode=light] [data-vmb],:root[data-mode=light] [data-vmg],:root[data-mode=light] [data-vmi]{transition:none!important}\
 ';
 var s=document.createElement('style');s.id='velos-mode-css';s.textContent=css;(document.head||R).appendChild(s);
