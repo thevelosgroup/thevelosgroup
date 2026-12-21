@@ -28,6 +28,11 @@ try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){var rl=
 /* smooth scrolling: skip drawing cards that are off screen, and pause festive animation while the finger is moving */
 try{var st=document.createElement('style');st.textContent='.product-card,.rc,.it,.vu-o{content-visibility:auto;contain-intrinsic-size:auto 430px}html.vsc #vse-st{animation-play-state:paused!important}';(document.head||document.documentElement).appendChild(st);
 var sT=0;addEventListener('scroll',function(){if(!window.__vscr){window.__vscr=1;document.documentElement.classList.add('vsc')}clearTimeout(sT);sT=setTimeout(function(){window.__vscr=0;document.documentElement.classList.remove('vsc')},140)},{passive:true,capture:true})}catch(e){}
+/* app feel: when opened as an installed app, hide browser-style behaviour; iPhone/iPad home-screen settings */
+try{var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone||/^android-app:/.test(document.referrer||'');
+function mt(n,c){if(!document.querySelector('meta[name="'+n+'"]')){var m=document.createElement('meta');m.name=n;m.content=c;(document.head||document.documentElement).appendChild(m)}}
+mt('apple-mobile-web-app-capable','yes');mt('mobile-web-app-capable','yes');mt('apple-mobile-web-app-status-bar-style','black-translucent');mt('apple-mobile-web-app-title','Velos');mt('format-detection','telephone=no');
+var ps=document.createElement('style');ps.textContent='html{-webkit-tap-highlight-color:transparent}'+(sa?'body{overscroll-behavior-y:contain;-webkit-touch-callout:none}img{-webkit-user-drag:none}a[href^="get.html"],a[href^="install"]{display:none!important}':'');(document.head||document.documentElement).appendChild(ps)}catch(e){}
 /* connect to the database and fonts early */
 function pc(h){var l=document.createElement('link');l.rel='preconnect';l.href=h;l.crossOrigin='';(document.head||document.documentElement).appendChild(l)}
 var DASH=/\/(admin|agent|vendor|partner|restaurant|rider|events-pro)(\.html)?\/?$/.test(location.pathname);
