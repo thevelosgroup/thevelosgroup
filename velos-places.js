@@ -76,10 +76,16 @@
     return {go:function(){ inp.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter'})); }}; }
 
   /* "this order is for someone else" */
-  function receiver(box){ css(); if(!box) return null; box.innerHTML = '<div class="vpl-rc"><label><input type="checkbox" id="vpr-on"> This order is for someone else</label><div id="vpr-f" style="display:none"><input id="vpr-n" placeholder="Receiver\'s name *"><input id="vpr-p" type="tel" placeholder="Receiver\'s phone *"><div style="font-size:12.5px;color:#9fb0e0">The rider will call the receiver at this address.</div></div></div>';
+  function receiver(box){ css(); if(!box) return null; box.innerHTML = '<div class="vpl-rc"><label><input type="checkbox" id="vpr-on"> This order is for someone else</label><div id="vpr-f" style="display:none"><input id="vpr-n" placeholder="Receiver\'s name *"><input id="vpr-p" type="tel" placeholder="Receiver\'s phone *">'
+      + '<div style="margin:10px 0 4px;font-weight:700;font-size:14px">Is it a surprise?</div>'
+      + '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px"><input type="radio" name="vpr-s" value="0" checked style="width:auto;margin-top:3px"><span><b>No, tell them</b><br><span style="opacity:.8;font-size:12.5px">They get a link to follow the order from preparation to delivery, and see it came from you.</span></span></label>'
+      + '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px"><input type="radio" name="vpr-s" value="1" style="width:auto;margin-top:3px"><span><b>Yes, it is a surprise 🎁</b><br><span style="opacity:.8;font-size:12.5px">They are not told who it is from or what it is. The rider calls them shortly before arriving. You can follow everything.</span></span></label>'
+      + '<textarea id="vpr-m" rows="2" maxlength="160" placeholder="Add a short message for them (optional)" style="margin-top:6px"></textarea>'
+      + '<div style="font-size:12.5px;color:#9fb0e0">The rider will call the receiver at this address.</div></div></div>';
     var on = box.querySelector('#vpr-on'); on.onchange = function(){ box.querySelector('#vpr-f').style.display = on.checked ? '' : 'none'; };
-    return {get:function(){ return {on:on.checked, name:box.querySelector('#vpr-n').value.trim(), phone:box.querySelector('#vpr-p').value.trim()}; },
-      label:function(){ var r = this.get(); return r.on ? 'For ' + r.name + ' (' + r.phone + ')' : ''; },
+    var sv = function(){ var r = box.querySelector('input[name=vpr-s]:checked'); return !!(r && r.value === '1'); };
+    return {get:function(){ return {on:on.checked, name:box.querySelector('#vpr-n').value.trim(), phone:box.querySelector('#vpr-p').value.trim(), surprise:sv(), msg:box.querySelector('#vpr-m').value.trim()}; },
+      label:function(){ var r = this.get(); return r.on ? 'For ' + r.name + ' (' + r.phone + ')' + (r.surprise ? ' · SURPRISE GIFT: call them 5-10 min before arriving and do NOT say who sent it' : '') : ''; },
       error:function(){ var r = this.get(); if(!r.on) return ''; if(r.name.length < 2 || r.phone.replace(/\D/g, '').length < 7) return 'Please add the receiver\'s name and phone number.'; return ''; }}; }
   /* places near a pin (Google only): petrol stations, supermarkets, malls, schools, banks, hospitals, restaurants */
   function nearby(a, b){ if(!key()) return Promise.resolve([]);

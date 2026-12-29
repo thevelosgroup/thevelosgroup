@@ -126,8 +126,9 @@ function checkout(items, onDone){
   document.querySelectorAll('input[name=vxfu]').forEach(function(r){ r.onchange = function(){ mode = r.value; el('vx_dl').style.display = mode === 'delivery' ? '' : 'none'; el('vx_pk').style.display = mode === 'pickup' ? '' : 'none'; setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(x){} }, 200); totUI(); }; });
   var LOC = null, routeTok = 0;
   function needJs(src, ok, cb){ if(ok()) return cb(); var x = document.createElement('script'); x.src = src; x.onload = cb; x.onerror = cb; document.head.appendChild(x); }
-  needJs('velos-places.js?v=137', function(){ return !!window.VelosPlaces; }, function(){
-    needJs('velos-location.js?v=136', function(){ return !!window.VelosLoc; }, function(){
+  needJs('velos-gift.js?v=146', function(){ return !!window.VelosGift; }, function(){});
+  needJs('velos-places.js?v=146', function(){ return !!window.VelosPlaces; }, function(){
+    needJs('velos-location.js?v=146', function(){ return !!window.VelosLoc; }, function(){
       if(!window.VelosLoc){ el('vx_loc').innerHTML = '<p class="sum">The map could not load. Please check your internet and try again.</p>'; return; }
       LOC = VelosLoc.field('vx_loc', {title:'Delivery location', receiver:true, text:c.a || '', onChange:function(st){ if(st && st.lat != null) setPin(st.lat, st.lng); }});
     });
@@ -150,15 +151,16 @@ function checkout(items, onDone){
         return api('rpc/place_order_v3', {method:'POST', body:Object.assign({p_lat:ll.lat, p_lng:ll.lng, p_km:km}, body)}).catch(function(e2){ if(/place_order_v3|PGRST202|schema cache/.test(String(e2.message))) return api('rpc/place_order_v2', {method:'POST', body:body}).then(function(no){ return {order_no:no, delivery_fee:0}; }); throw e2; });
       })
       .then(function(res){
-        var no = res.order_no, f = res.delivery_fee || 0; d.remove(); try { window.velosAttachRef('order', no); localStorage.setItem('velosLast', 'O' + no); } catch(x){}
+        var no = res.order_no, f = res.delivery_fee || 0; var rcv = (lv && lv.receiver) ? lv.receiver : null, gp = (rcv && window.VelosGift) ? VelosGift.attach('shop', no, p, n, rcv) : Promise.resolve(null); d.remove(); try { window.velosAttachRef('order', no); localStorage.setItem('velosLast', 'O' + no); } catch(x){}
         onDone && onDone();
-        if(res.needs_payment || (pm !== 'cash' && !(res.paid))){ location.href = 'pay.html?o=' + no + '&p=' + encodeURIComponent(p); return; }
+        if(res.needs_payment || (pm !== 'cash' && !(res.paid))){ gp.then(function(){ location.href = 'pay.html?o=' + no + '&p=' + encodeURIComponent(p); }); return; }
         var wa = 'Hello Velos Global Shop, I placed Order #' + no + ' on the website. ' + t.lines.join('; ') + '. Goods ' + ugxs(t.total) + ', delivery ' + ugxs(f) + '. Name: ' + n + ', phone: ' + p + '.';
         dd.no = no; dd.delivery = mode === 'pickup' ? 0 : f; dd.date = new Date();
         var m2 = modal('Thank you for shopping with Velos ✓',
           '<div class="sum" style="font-size:15px;color:#f4f1ea">Dear ' + esc(n) + ', your Order <b>#' + no + '</b> is confirmed. Grand total: <b>' + both(t.total + f) + '</b>' + (f ? ' (delivery ' + both(f) + ' included)' : '') + '.' + (pm === 'cash' ? '<br><br><b style="color:#e8c766">Payment:</b> please pay ' + both(t.total + f) + ' when you ' + (mode === 'pickup' ? 'collect' : 'receive') + ' your order.' : '')
-          + (mode === 'pickup' ? '<br><br><b style="color:#e8c766">Collection:</b> ' + esc(pk.n) + ', ' + esc(pk.a) + '. ' + esc(pk.note) : '<br><br>We will keep you updated at every step.') + '<br><br>Keep your order number to track progress.</div>',
+          + (mode === 'pickup' ? '<br><br><b style="color:#e8c766">Collection:</b> ' + esc(pk.n) + ', ' + esc(pk.a) + '. ' + esc(pk.note) : '<br><br>We will keep you updated at every step.') + '<br><br>Keep your order number to track progress.</div><div id="vx_gc"></div>',
           '<a class="vb go" href="track.html?o=' + no + '">Track my order</a>' + (window.VelosPush ? VelosPush.custBtn(p, 'shop', no, 'vb cx') : '') + '<a class="vb cx" href="pay.html?o=' + no + '&p=' + encodeURIComponent(p) + '">Pay online now (optional)</a><a class="vb cx" target="_blank" rel="noopener" href="' + waLink(wa) + '">Message us on WhatsApp (optional)</a><button class="cx" id="vx_doc">📄 Quotation, invoice or receipt (PDF)</button>');
+        if(rcv) gp.then(function(){ VelosGift.mount(m2.querySelector('#vx_gc'), 'shop', no, p); });
         m2.querySelector('#vx_doc').onclick = function(){ if(window.VelosDocs) VelosDocs.sheet(dd); };
       })
       .catch(function(err){

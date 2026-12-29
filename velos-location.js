@@ -41,7 +41,7 @@
     });
     var rc = null; if(o.receiver){ var rf = function(){ if(W.VelosPlaces){ rc = W.VelosPlaces.receiver($(id('r'))); } }; if(W.VelosPlaces) rf(); else lp(rf); }
     var txt = function(){ var e = $(id('t')), t = e ? e.value.trim() : '', r = rc && rc.label(); return r ? (t ? t + ' · ' : '') + r : t; };
-    return { get: function(){ if(st.lat == null) return null; return {lat: st.lat, lng: st.lng, text: txt(), receiverError: rc ? rc.error() : ''}; }, text: txt };
+    return { get: function(){ if(st.lat == null) return null; return {lat: st.lat, lng: st.lng, text: txt(), receiverError: rc ? rc.error() : '', receiver: (rc && rc.get().on) ? rc.get() : null}; }, text: txt };
   }
   W.VelosLoc = {
     field: function(elId, o){ var box = $(elId); if(!box) return null; return build(box, o || {}); },

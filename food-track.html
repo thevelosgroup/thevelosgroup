@@ -2,7 +2,7 @@
 <script src="velos-mode.js?v=139"></script><script src="velos-cleanday.js?v=92"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Track your Velos Foods order</title><meta name="robots" content="noindex"><link rel="stylesheet" href="foods.css"></head><body><div class="w" style="max-width:620px">
 <div class="top"><h1>Track your order</h1><a href="foods.html">Order more</a></div>
 <div class="c"><input id="o" inputmode="numeric" placeholder="Order number (e.g. 7001)"><input id="p" type="tel" placeholder="Phone number used on the order"><button class="full" onclick="go()">Check status</button><div id="e" class="m bad"></div></div><div id="r"></div></div>
-<script src="supabase-config.js"></script>
+<script src="supabase-config.js"></script><script src="velos-gift.js?v=146" defer></script>
 <script>
 var S=window.VELOS_SUPABASE,$=function(i){return document.getElementById(i)},T=null,no=0,ph='';
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})},ugx=function(n){return 'UGX '+Math.round(n||0).toLocaleString('en-US')};
@@ -37,7 +37,7 @@ function draw(o){
   if(ap.length)h+='<div class="c"><b>Receipts</b>'+ap.map(function(p){return '<div class="row m"><span>R'+p.receipt_no+' · '+ugx(p.amount)+'</span><a href="receipt.html?k=f&o='+o.order_no+'&r='+p.receipt_no+'" class="gold">View receipt</a></div>'}).join('')+'</div>';
   if((o.messages||[]).length)h+='<div class="c"><b>Updates from Velos Foods</b>'+o.messages.map(function(m){return '<div style="margin:8px 0;padding-bottom:8px;border-bottom:1px solid #2a3560"><div class="m">'+new Date(m.at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+'</div><div>'+esc(String(m.message).replace(/ ?(Track|View receipt): https?:\/\/\S+/,'').replace(/ here: https?:\/\/\S+/,'.'))+'</div></div>'}).join('')+'</div>';
   if(o.status==='delivered'||o.status==='collected')h+=o.rating?'<div class="c ok">Thank you for rating: '+'★'.repeat(o.rating)+'</div>':'<div class="c"><b>How was your order?</b><div id="stars" style="font-size:32px;cursor:pointer;color:#e8c766">'+[1,2,3,4,5].map(function(n){return '<span onclick="star('+n+')">☆</span>'}).join('')+'</div><textarea id="rv" rows="2" placeholder="Write a short review (optional)"></textarea><button class="full" onclick="rate()">Submit review</button></div>';
-  $('r').innerHTML=h;window.RS=0}
+  $('r').innerHTML=h;window.RS=0;try{var gn=document.createElement('div');$('r').insertBefore(gn,$('r').firstChild);if(window.VelosGift)VelosGift.mount(gn,'food',no,ph)}catch(x){}}
 function star(n){window.RS=n;var s=$('stars').children;for(var i=0;i<5;i++)s[i].textContent=i<n?'★':'☆'}
 function rate(){if(!window.RS){alert('Tap a star rating first.');return}rpc('food_rate',{p_order_no:no,p_phone:ph,p_rating:window.RS,p_review:$('rv').value}).then(load).catch(function(e){alert(e.message)})}
 if($('o').value&&$('p').value)go();

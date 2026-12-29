@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Velos delivery</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080d1f"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0}body{background:#080d1f;color:#f4f1ea;font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:18px 16px 50px}
+.w{max-width:520px;margin:0 auto}.br{display:flex;align-items:center;gap:10px;margin:4px 0 20px}.br img{width:46px}.br b{font:700 15px Georgia,serif;letter-spacing:.5px;display:block}.br span{font-size:10px;letter-spacing:3px;color:#e8c766}
+h1{font:700 28px/1.15 Georgia,serif;margin-bottom:8px}h1 em{color:#e8c766;font-style:italic}.m{color:#aab4d4;font-size:14px}
+.c{background:#0f1730;border:1px solid #2a3560;border-radius:18px;padding:18px;margin:14px 0}
+.msg{border-left:3px solid #e8c766;padding:8px 14px;margin:12px 0;font:italic 17px/1.45 Georgia,serif;color:#f4ecd0}
+.st{display:flex;gap:14px;position:relative;padding-bottom:18px}.st:last-child{padding-bottom:0}
+.st:not(:last-child):before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:#2a3560}.st.on:not(:last-child):before{background:#e8c766}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid #2a3560;background:#080d1f;flex:none;margin-top:1px}.st.on .dot{background:#e8c766;border-color:#e8c766}.st.now .dot{border-color:#e8c766;box-shadow:0 0 0 5px rgba(232,199,102,.25)}
+.st b{display:block}.st.now b{color:#e8c766}.st span.m{display:block}
+.b{display:block;text-align:center;text-decoration:none;font:700 16px inherit;font-family:inherit;padding:14px;border-radius:12px;margin-top:12px;background:#e8c766;color:#0b1230;border:0;width:100%;cursor:pointer}.b.g{background:none;border:1px solid #2a3560;color:#aab4d4;font-weight:600;font-size:14px}
+.big{font-size:54px;text-align:center;margin:6px 0}.items div{display:flex;justify-content:space-between;padding:5px 0;color:#dfe5f6}
+.ft{text-align:center;color:#6f7ba0;font-size:12.5px;margin-top:22px}
+</style></head><body><div class="w">
+<div class="br"><img src="logo-mark-ondark.png" alt="Velos"><div><b>THE VELOS GROUP</b><span>UGANDA</span></div></div>
+<div id="r"><div class="c m">Loading your delivery…</div></div>
+<div class="ft" id="ft" style="display:none">Velos will never ask you to pay for a gift or share a code. If this was sent to you by mistake, you can <a href="#" id="oo" style="color:#aab4d4">turn this link off</a>.</div>
+</div>
+<script src="supabase-config.js"></script>
+<script>
+var S=window.VELOS_SUPABASE,T=new URLSearchParams(location.search).get('t')||'',$=function(i){return document.getElementById(i)},tm=null;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function rpc(n,b){return fetch(S.url+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:S.key,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||'Request failed');return j})})}
+var D=[['received','Order received','Your order is in.'],['confirmed','Confirmed','Accepted and getting started.'],['preparing','Being prepared','Being made ready for you.'],['ready','Ready','Packed and waiting for the rider.'],['on_the_way','On the way to you','Your rider is heading to you. Keep your phone close.'],['delivered','Delivered','Enjoy! 🎉']],
+P=[['received','Order received','Your order is in.'],['confirmed','Confirmed','Accepted and getting started.'],['preparing','Being prepared','Getting everything ready.'],['ready','Ready for collection','Ready to be collected.'],['delivered','Collected','Done. Enjoy!']];
+function when(d){return d?new Date(d).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}
+function draw(o){
+  if(!o){var h0='<div class="c"><h1>This link is not valid</h1><p class="m">Please check the link you were sent, or ask the sender to share it again.</p></div>';$('r').innerHTML=h0;return}
+  var h='',name=esc(o.recipient||'');
+  if(o.declined){$('r').innerHTML='<div class="c"><h1>This link has been turned off</h1><p class="m">You will not receive updates here.</p></div>';return}
+  if(o.stage==='cancelled'){$('r').innerHTML='<div class="c"><h1>This order was cancelled</h1><p class="m">Nothing more is coming. The sender has been informed.</p></div>';$('ft').style.display='';return}
+  if(o.mode==='surprise'&&o.stage!=='delivered'){
+    h='<div class="c"><div class="big">🎁</div><h1 style="text-align:center">A <em>surprise</em> is on its way to you, '+name+'</h1><p class="m" style="text-align:center">Someone special has planned something for you. '+(o.stage==='on_the_way'?'It is close now. Our rider will call you, so please keep your phone nearby.':'Please keep your phone nearby. Our rider will call you shortly before arriving.')+'</p></div>';
+  }else if(o.mode==='surprise'){
+    h='<div class="c"><div class="big">🎉</div><h1 style="text-align:center">Surprise, '+name+'!</h1><p class="m" style="text-align:center">This was sent to you by</p><h1 style="text-align:center"><em>'+esc(o.sender||'someone who cares')+'</em></h1>'+(o.message?'<div class="msg">“'+esc(o.message)+'”</div>':'')+'</div>';
+  }else{
+    var ST=o.pickup?P:D,idx=ST.findIndex(function(s){return s[0]===o.stage});if(idx<0)idx=0;var last=ST.length-1;
+    h='<div class="c"><h1><em>'+esc(o.sender||'Someone')+'</em> ordered something for you 🎁</h1>'+(o.message?'<div class="msg">“'+esc(o.message)+'”</div>':'')+'<p class="m">From '+esc(o.vendor||'Velos')+'</p></div>';
+    var eta='';if(o.ready_by&&['confirmed','preparing'].indexOf(o.stage)>-1){var rb=new Date(o.ready_by).getTime()+(o.delay_min||0)*60000,left=Math.ceil((rb-Date.now())/60000);eta='<div class="c"><b>Ready in about '+Math.max(left,1)+' min</b>'+(o.delay_min?'<div class="m">It is taking a little longer than planned. We are following up.</div>':'')+'</div>'}
+    h+=eta+'<div class="c">'+ST.map(function(s,i){return '<div class="st '+(i<idx||(i===idx&&idx===last)?'on':(i===idx?'now':''))+'"><span class="dot"></span><div><b>'+s[1]+'</b><span class="m">'+(i===idx?s[2]:'')+'</span></div></div>'}).join('')+'</div>';
+    if(o.stage==='on_the_way'&&o.rider)h+='<div class="c"><b>Your rider: '+esc(o.rider)+'</b>'+(o.rider_phone?'<a class="b" href="tel:'+esc(o.rider_phone)+'">📞 Call rider</a>':'')+'</div>';
+    if((o.items||[]).length)h+='<div class="c items"><b>In this order</b>'+o.items.map(function(i){return '<div><span>'+esc(i.name)+'</span><span>× '+esc(i.qty)+'</span></div>'}).join('')+'</div>';
+  }
+  $('r').innerHTML=h;$('ft').style.display='';
+  if(o.stage==='delivered'){clearInterval(tm)}
+}
+function load(){if(!T){draw(null);return}rpc('gift_view',{p_token:T}).then(draw).catch(function(){if(!$('r').querySelector('.c.m'))return;$('r').innerHTML='<div class="c"><p class="m">Could not load right now. Retrying…</p></div>'})}
+$('oo').onclick=function(e){e.preventDefault();if(confirm('Turn this link off? You will no longer see updates here.'))rpc('gift_optout',{p_token:T}).then(load)};
+load();tm=setInterval(load,20000);
+</script></body></html>

@@ -17,7 +17,7 @@ button,a.b{display:block;text-align:center;width:100%;padding:13px;border:0;bord
 <div id="r"></div>
 <a class="b" style="background:none;border:1px solid var(--line);color:var(--txt)" href="shop.html">Back to shop</a>
 </div>
-<script src="supabase-config.js"></script>
+<script src="supabase-config.js"></script><script src="velos-gift.js?v=146" defer></script>
 <script>
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -58,7 +58,7 @@ function go(){
     if(ap.length)h+='<div class="c"><b>Receipts</b>'+ap.map(function(p){return '<div class="row m"><span>R'+p.receipt_no+' · '+ugx(p.amount)+'</span><a href="receipt.html?o='+o.order_no+'&r='+p.receipt_no+'" style="'+gold+'">View receipt</a></div>'}).join('')+'</div>';
     h+='<div class="c"><b>Items</b>'+o.items.map(function(i){return '<div class="row m"><span>'+esc(i.name)+' ×'+i.qty+'</span><span>'+(i.price?ugx(i.price*i.qty):'Quote')+'</span></div>'}).join('')+'</div>';
     if((o.messages||[]).length)h+='<div class="c"><b>Updates from Velos</b>'+o.messages.map(function(m){return '<div style="margin:8px 0;padding-bottom:8px;border-bottom:1px solid #2a3560"><div class="m">'+new Date(m.at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+'</div><div>'+esc(String(m.message).replace(/ ?(Track|View receipt): https?:\/\/\S+/,'').replace(/ on our secure payment page: https?:\/\/\S+/,'.'))+'</div></div>'}).join('')+'</div>';
-    $('r').innerHTML=h;
+    $('r').innerHTML=h;try{var gn=document.createElement('div');$('r').insertBefore(gn,$('r').firstChild);if(window.VelosGift)VelosGift.mount(gn,'shop',no,ph)}catch(x){}
   }).catch(function(){$('e').textContent='Could not load right now. Please try again.';});
 }
 var SST=[['new','Request received','We have your request and are reviewing it.'],['reviewing','Being reviewed','Our dispatch desk is matching the right technician.'],['assigned','Technician assigned','A verified technician has been assigned to you.'],['on_the_way','Technician on the way','Your technician is heading to you.'],['in_progress','Work in progress','Work is underway.'],['completed','Completed','Job completed. Thank you!']];
