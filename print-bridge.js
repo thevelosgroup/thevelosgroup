@@ -28,6 +28,12 @@ async function rpc(c,name,body){for(let k=0;k<2;k++){if(!tok)await login(c);cons
  if(!c||!c.email){log('Not set up yet. Run Install-Velos-Print.bat first.');process.exit(1)}
  try{await login(c)}catch(e){log('Login problem: '+e.message+'. Run Install-Velos-Print.bat again to enter your password.');process.exit(1)}
  if(process.argv.includes('--login')){log('Login OK.');process.exit(0)}
+ if(c.role==='admin'){log('Velos ADMIN printing is running. Documents sent from the admin panel print here. Keep this window open.');let lp=0;
+  for(;;){try{if(Date.now()-lp>55000){lp=Date.now()}
+    const j=await rpc(c,'admin_print_next');
+    if(j&&j.id){try{for(let i=0;i<(j.copies||1);i++)await send(j.ip,j.port,enc(j.lines,+j.width));await rpc(c,'admin_print_done',{p_id:j.id,p_ok:true,p_msg:'Printed'});log('Printed document job #'+j.id)}catch(e){log('Could not print job #'+j.id+': '+e.message+' (will retry)');try{await rpc(c,'admin_print_done',{p_id:j.id,p_ok:false,p_msg:'Printer not reachable at '+j.ip})}catch(z){}await sleep(8000)}continue}
+   }catch(e){log('Waiting... '+e.message)}
+   await sleep(3000)}}
  let me={};try{me=await rpc(c,'vendor_me')||{}}catch(e){}
  const biz=me.name||'';let done=load(DONE,null),first=!done;done=done||{};
  let S={},lastSet=0,lastPing=0,lastTest=null,msg='Running';
