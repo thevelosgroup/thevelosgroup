@@ -55,4 +55,7 @@ document.addEventListener('DOMContentLoaded',function(){
  [].forEach.call(document.images,fix);
  try{new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType!==1)return;if(n.tagName==='IMG')fix(n);else if(n.querySelectorAll)[].forEach.call(n.querySelectorAll('img'),fix)})})}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 });
+
+/* Update 149: ask the browser to keep Velos data (stops the phone clearing it when space is low) */
+try{setTimeout(function(){if(navigator.storage&&navigator.storage.persist&&navigator.storage.persisted){navigator.storage.persisted().then(function(p){if(!p)navigator.storage.persist()})}},6000)}catch(e){}
 })();
