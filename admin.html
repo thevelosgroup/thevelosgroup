@@ -416,6 +416,26 @@ async function resendMsg(id){
 async function waSet(on){ const {error} = await db.rpc('wa_admin_set', {p_enabled:on}); toast(error ? error.message : (on ? 'WhatsApp ON' : 'WhatsApp OFF'), !!error); go('wa'); }
 async function waFlag(k, v){ const o = {}; o[k] = v; const {error} = await db.rpc('wa_admin_flags', {p_flags:o}); toast(error ? error.message : 'Saved', !!error); }
 async function waCap(){ const n = Number($('#wa_cap').value) || 200; const {error} = await db.rpc('wa_admin_flags', {p_flags:{}, p_otp_cap:n}); toast(error ? error.message : 'Saved', !!error); }
+async function waLoadChats(){
+  const el = $('#wa_chats'); if(!el) return;
+  const r = await db.rpc('wa_admin_chats');
+  if(r.error){ el.innerHTML = '<span class="bad">' + esc(/function|schema cache/i.test(r.error.message) ? 'Run velos-update-155.sql in Supabase first.' : r.error.message) + '</span>'; return; }
+  const d = r.data || {}, L = d.chats || [];
+  $('#wa_auto').innerHTML = `Automatic replies: <b>${d.auto_reply ? 'ON' : 'OFF'}</b> <button class="ghost" onclick="waAuto(${!d.auto_reply})">${d.auto_reply ? 'Turn off' : 'Turn on'}</button>`;
+  el.innerHTML = L.length ? L.map(c => `<div class="row" style="padding:6px 0;gap:8px"><span style="flex:1;min-width:0"><b>${esc(c.name || '')} ${esc(c.phone)}</b> ${c.state === 'agent' ? '<span class="pill" style="color:#e8c766">🙋 needs an agent</span>' : '<span class="pill">🤖 auto</span>'}${c.unread > 0 ? ' <span class="pill" style="background:#e6493f;color:#fff">' + c.unread + ' new</span>' : ''}<br><span class="mut">${esc((c.last_text || '').slice(0, 90))} · ${dt(c.last_in)}</span></span><button class="ghost" onclick="waOpen('${esc(c.phone)}')">Open</button></div>`).join('') : '<span class="mut">No conversations yet. When a customer messages the Velos number, it appears here.</span>';
+}
+async function waAuto(on){ const {error} = await db.rpc('wa_admin_autoreply', {p_on:on}); toast(error ? error.message : (on ? 'Automatic replies ON' : 'Automatic replies OFF'), !!error); waLoadChats(); }
+async function waOpen(ph){
+  const t = $('#wa_thread'); t.innerHTML = '<p class="mut">Loading…</p>';
+  const r = await db.rpc('wa_admin_thread', {p_phone:ph}); if(r.error){ t.innerHTML = '<p class="bad">' + esc(r.error.message) + '</p>'; return; }
+  const L = r.data || [];
+  t.innerHTML = `<hr style="opacity:.2"><b class="gold">${esc(ph)}</b><div style="max-height:280px;overflow:auto;margin:8px 0">${L.map(m => `<div style="margin:5px 0;text-align:${m.dir === 'in' ? 'left' : 'right'}"><span style="display:inline-block;max-width:85%;padding:7px 10px;border-radius:12px;background:${m.dir === 'in' ? 'rgba(255,255,255,.08)' : 'rgba(212,167,58,.22)'};white-space:pre-wrap;text-align:left">${esc(m.text || '')}</span><div class="mut" style="font-size:11px">${dt(m.at)}</div></div>`).join('') || '<p class="mut">No messages.</p>'}</div>
+    <textarea id="wa_rt" rows="3" placeholder="Type your reply. It can be sent within 24 hours of the customer's last message." style="width:100%"></textarea>
+    <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-start"><button onclick="waReply('${esc(ph)}')">Send reply</button><button class="ghost" onclick="waState('${esc(ph)}','bot')">Hand back to the assistant</button><button class="ghost" onclick="$('#wa_thread').innerHTML=''">Close</button></div>`;
+  waLoadChats();
+}
+async function waReply(ph){ const v = $('#wa_rt').value.trim(); if(!v) return toast('Type a message first', true); const {error} = await db.rpc('wa_admin_reply', {p_phone:ph, p_text:v}); toast(error ? error.message : 'Sending…', !!error); if(!error) setTimeout(() => waOpen(ph), 3500); }
+async function waState(ph, st){ const {error} = await db.rpc('wa_admin_chat_state', {p_phone:ph, p_state:st}); toast(error ? error.message : 'Handed back. The assistant will answer new messages.', !!error); if(!error){ $('#wa_thread').innerHTML = ''; waLoadChats(); } }
 async function waTest(){ const {error} = await db.rpc('wa_admin_send', {p_to:$('#wa_to').value, p_template:$('#wa_tp').value.trim() || 'hello_world', p_params:($('#wa_pa').value.trim() ? $('#wa_pa').value.split('|').map(x => x.trim()) : []), p_lang:(($('#wa_tp').value.trim() || 'hello_world') === 'hello_world' ? 'en_US' : 'en')}); toast(error ? error.message : 'Queued. Check the list below in a few seconds.', !!error); if(!error) setTimeout(() => go('wa'), 6000); }
 function phSent(id){ db.rpc('admin_mark_code_sent', {p_id:id}).then(() => setTimeout(() => go('phones'), 1500)); }
 async function phDecide(id, ok){ const {error} = await db.rpc('admin_decide_phone', {p_id:id, p_approve:ok}); toast(error ? error.message : (ok ? 'Number verified' : 'Rejected'), !!error); if(!error) go('phones'); }
@@ -1626,8 +1646,10 @@ const VIEWS = {
       <div class="card"><b>What to send automatically</b>${Object.keys(N).map(k => `<label class="row" style="padding:6px 0"><span>${N[k]}</span><input type="checkbox" style="width:auto" ${F[k] !== false ? 'checked' : ''} onchange="waFlag('${k}',this.checked)"></label>`).join('')}
         <div class="row" style="margin-top:8px"><span>Most verification codes per day</span><input id="wa_cap" type="number" style="width:90px" value="${d.otp_cap || 200}"><button class="ghost" onclick="waCap()">Save</button></div></div>
       <div class="card"><b>Send a test message</b><div class="grid2"><input id="wa_to" inputmode="tel" placeholder="Phone e.g. 0755123456"><input id="wa_tp" placeholder="Template name e.g. order_received"></div><input id="wa_pa" placeholder="Values separated by | e.g. Brian|1042|Clover Restaurant|https://thevelosgroup.com" style="margin-top:6px"><div class="row"><button onclick="waTest()">Send test</button><span class="mut">Use an approved template. Type its values in order, separated by |.</span></div></div>
+      <div class="card" id="wa_conv"><div class="row"><b>💬 Conversations</b><span class="mut" id="wa_auto"></span></div><div id="wa_chats" class="mut">Loading…</div><div id="wa_thread"></div></div>
       <h3>Latest messages</h3>${(d.recent || []).length ? (d.recent || []).map(x => `<div class="row"><span>${esc(x.to_phone)} · ${esc(x.template)}</span><span class="${x.status === 'failed' ? 'bad' : 'mut'}">${ST[x.status] || esc(x.status)}${x.error ? ' · ' + esc(x.error) : ''}</span></div>`).join('') : '<p class="mut">Nothing sent yet.</p>'}
       ${(d.inbox || []).length ? '<h3>Replies from customers</h3>' + d.inbox.map(x => `<div class="row"><span>${esc(x.from_phone)}</span><span class="mut">${esc(x.body || '')}</span></div>`).join('') : ''}`;
+    waLoadChats();
   },
   async phones(){
     const r = await db.rpc('admin_pending_phones'); if(r.error) throw r.error; const L = r.data || [];
