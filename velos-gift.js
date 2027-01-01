@@ -11,6 +11,10 @@
     document.head.appendChild(s); }
   function html(info, sender){
     var n = esc(info.recipient), l = url(info.token);
+    if(info.auto){
+      if(info.mode === 'surprise') return '<div class="vg"><b>🎁 Surprise booked for ' + n + '</b><p>Velos has told ' + n + ' that a delivery is coming, without saying who it is from or what it is. Our rider will call them shortly before arriving.</p><p>Once it is delivered, Velos sends the reveal message automatically, so they see it was you.</p></div>';
+      return '<div class="vg"><b>🎁 Ordered for ' + n + '</b><p>Velos has sent ' + n + ' a WhatsApp message from our official number with a private link to follow this order from preparation to delivery and see it came from you.</p><button class="vgb g" type="button" data-cp="' + esc(l) + '">Copy the link</button></div>';
+    }
     if(info.mode === 'surprise'){
       var t2 = 'Surprise! 🎁 ' + (info.sender || sender || 'Someone special') + ' sent you something special. See who it is: ' + l;
       return '<div class="vg"><b>🎁 Surprise booked for ' + n + '</b><p>' + n + ' will not be told who it is from or what it is. Our rider will call them shortly before arriving. You can follow everything below.</p><p>After it is delivered, send them the reveal link so they can see it was you.</p><a class="vgb g" target="_blank" rel="noopener" href="' + wa(info.recipient_phone, t2) + '">Send the reveal on WhatsApp (after delivery)</a></div>';
